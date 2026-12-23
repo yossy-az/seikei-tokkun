@@ -88,11 +88,8 @@ mark{background:linear-gradient(transparent 58%,light-dark(#ffd966,#8a6a10) 58%)
 .hs+.wy{margin-top:18px}
 .wy b{font-size:16px;font-weight:700;color:var(--bg);background:var(--red);border-radius:20px;padding:1px 11px;color:#fff}
 .card .wy p{font-size:19px;line-height:1.5}
-.nb{white-space:nowrap}.card:has(.rc){padding-top:4px}.card:has(.rc) h2{margin:2px 0 10px}
-.rc{display:grid;gap:9px}.rc button{text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 14px 12px}
-.rc b{display:block;font-size:21px;font-weight:700}.rc span{display:block;font-size:18px;line-height:1.45;border-radius:6px}
-.rc .h span,.rc .h mark{background:light-dark(#ecd5d9,#4a2830);color:transparent}
-@media(max-height:720px){.card .hs{margin-top:4px}.card .hs svg{height:80px}.hs+.wy{margin-top:8px}.card.k h2{font-size:29px;margin:0 0 4px}.card.k h2.l{font-size:21px;line-height:1.42;margin-bottom:8px}.card.k small{font-size:15px}.vs{margin-bottom:8px}.vs div{padding:5px 6px 6px;font-size:15px}.vs b{font-size:17px;margin:0}.wy{margin-bottom:8px}.card .wy p{font-size:16px}.lk{padding:7px 13px 9px;margin-top:0}.card .lk p{font-size:17px;line-height:1.5;margin:0}.rc b{font-size:18px}.rc span{font-size:16px}.rc button{padding:7px 12px 8px}}
+.nb{white-space:nowrap}
+@media(max-height:720px){.card .hs{margin-top:4px}.card .hs svg{height:80px}.hs+.wy{margin-top:8px}.card.k h2{font-size:29px;margin:0 0 4px}.card.k h2.l{font-size:21px;line-height:1.42;margin-bottom:8px}.card.k small{font-size:15px}.vs{margin-bottom:8px}.vs div{padding:5px 6px 6px;font-size:15px}.vs b{font-size:17px;margin:0}.wy{margin-bottom:8px}.card .wy p{font-size:16px}.lk{padding:7px 13px 9px;margin-top:0}.card .lk p{font-size:17px;line-height:1.5;margin:0}}
 .card p{font-size:19px}
 h2.q{font-size:23px;font-weight:500;line-height:1.55;margin:12px 0 18px}
 .opt{display:block;width:100%;text-align:left;padding:13px 15px;margin-bottom:9px;border:1px solid var(--line);border-radius:12px;font-size:19px;line-height:1.4;color:var(--ink)}
@@ -289,6 +286,7 @@ const day=(d=new Date())=>Math.round(new Date(d.getFullYear(),d.getMonth(),d.get
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let S=load('seikei-v1')||{},P=load('seikei-p2');
 if(!P){P=load('seikei-p1')||{n:0,ses:null,rv:0,fin:0};if(P.ses&&P.ses.set>5)P.ses=null;P.n=[0,1,2,3,4,5,6,6,7,8,8,8][P.n]||0} // 前の版の進みを引きつぐ
+if(P.ses&&P.ses.sl.some(x=>x[0]==='r')){const s=P.ses,k=s.sl.slice(0,s.i).filter(x=>x[0]!=='r').length;s.sl=s.sl.filter(x=>x[0]!=='r');s.i=Math.min(k,s.sl.length-1)}
 const save=()=>{try{localStorage.setItem('seikei-v1',JSON.stringify(S));localStorage.setItem('seikei-p2',JSON.stringify(P))}catch(e){}};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let at='home',ask=false,yes=280;
@@ -307,15 +305,13 @@ function open(p){
     if(p.rev){const D=due();P.ses={set:-1,name:'復習',ph:1,sl:[],i:0,ids:D.length?shuf(D).slice(0,30):shuf(IDS).slice(0,10)}}
     else{
       const s=SET[p.set],ids=s[5]?s[5].split(' '):shuf(IDS).sort((a,b)=>((S[b]||{}).m||0)-((S[a]||{}).m||0)).slice(0,12);
-      P.ses={set:p.set,name:s[1],ph:s[5]&&(s[4]||!s[6])?0:1,i:0,ids,sl:s[5]?[...(s[4]===100?[['l',59]]:[]),...(s[4]?[['l',s[4]]]:[]),...s[3].map(i=>['g',s[2],i]),...(s[6]?[]:lesson(ids))]:[]};
+      P.ses={set:p.set,name:s[1],ph:s[5]&&(s[4]||!s[6])?0:1,i:0,ids,sl:s[5]?[...(s[4]===100?[['l',59]]:[]),...(s[4]?[['l',s[4]]]:[]),...s[3].map(i=>['g',s[2],i]),...(s[6]?[]:ids.map(i=>['c',i]))]:[]};
     }
     Object.assign(P.ses,{k:0,miss:[],first:-1,cur:null,tot:P.ses.ids.length});
     if(P.ses.ph===1)test();
   }
   at='ses';save();draw();
 }
-// 3〜4枚覚えるごとに、思い出す画面をはさむ
-function lesson(ids){const n=Math.ceil(ids.length/4),z=Math.ceil(ids.length/n),R=[];for(let i=0;i<ids.length;i+=z){const g=ids.slice(i,i+z);R.push(...g.map(x=>['c',x]),['r',g])}return R}
 function test(){const s=P.ses;s.q=shuf(s.ids);s.k=0;s.miss=[];s.mode='t';make()}
 function make(){
   const s=P.ses,it=by[s.q[s.k]];
@@ -449,7 +445,6 @@ function slide(x){
   if(x[0]==='l'&&x[1]===101)return `<div class="card"><small>選挙のしくみは2種類</small><h2 class="l">1人だけ選ぶか、票の割合で配るか</h2>${tb('',[['小選挙区','1区で1人。<mark>死票が多く、大きな政党に有利</mark>'],['比例代表','得票に応じて配る。<mark>死票が少なく、小さな政党も</mark>議席を得やすい'],['衆議院','小選挙区と比例代表の両方'],['参議院','都道府県などの選挙区と、比例代表の両方']])}</div>`;
   if(x[0]==='l'&&x[1]===102)return `<div class="card"><small>議席数の問題は、この順で考える</small><h2 class="l">何を決める? → 何人いる?</h2>${tb('',[['1. 決めるもの','法律案・予算・首相の指名・憲法改正・不信任のどれか'],['2. 参議院','与党が<mark>過半数</mark>なら、そのまま成立'],['3. 足りないとき','<mark>法律案なら衆議院の3分の2</mark>。予算と首相の指名は、衆議院の議決が通る']])}<p>次から、すぐに問題です。まちがえて大丈夫。</p></div>`;
   if(x[0]==='g'){const c=GT[x[1]][1][x[2]];return `<div class="card"><small>${c[0]} ・ ${c[2]}</small><h2 class="l">${mk(c[1],GKEY)}</h2><div>${c[4]===0&&c[3]>0?'<span class="tag">ねじれ国会</span>':'&nbsp;'}</div><div class="hs">${house('衆議院の与党',c[3])}${house('参議院の与党',c[4])}</div><div class="wy"><b>なぜ?</b><p>${mm(GW[x[1]][x[2]])}</p></div></div>`}
-  if(x[0]==='r')return `<div class="card"><small>覚えたか確かめよう</small><h2 class="l">答えを言ってから、押す</h2><div class="rc">${x[1].map(i=>`<button data-u="1" class="h"><b>${term(i)}</b><span>${mm(CARD[i][1])}</span></button>`).join('')}</div></div>`;
   if(x[0]==='l')return x[1]===59?`<div class="card"><small>参議院が反対しても、法律にできる?</small><div class="fl"><div>衆議院<b class="y0">可決</b></div>→<div>参議院<b class="n0">否決</b></div>→<div>衆議院<b>もう一度</b></div></div><div class="mt"><i id="yb"></i><span style="left:${233/4.65}%">過半数</span><span style="left:${310/4.65}%">3分の2</span></div><input type="range" id="yes" min="0" max="465" value="${yes}" aria-label="賛成する人数"><p class="big" id="yr" aria-live="polite"></p><p>左右に動かして、成立する人数を探してください<br>(465人が出席したとき)</p></div>`
     :`<div class="card"><small>内閣をやめさせる力があるのは?</small><div class="fl" style="grid-template-columns:1fr 1fr;gap:12px;align-items:stretch"><div>衆議院<b>不信任決議</b><br>内閣は10日以内に<br><b class="n0">解散 か 総辞職</b></div><div>参議院<b>問責決議</b><br>法的な力はなく<br><b class="y0">やめなくてもよい</b></div></div>${look('参議院には<mark>解散がありません</mark>。だから、やめさせる力もない。')}</div>`;
   return card(x[1]);
@@ -492,8 +487,7 @@ function vote(){const ok=yes>=310;$('yb').style.width=yes/4.65+'%';$('yr').inner
 document.addEventListener('input',e=>{if(e.target.id==='yes'){yes=+e.target.value;vote()}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.u)b.classList.toggle('h');
-  else if(d.o)answer(+d.o);
+  if(d.o)answer(+d.o);
   else if(d.r){P.ses=null;open({set:+d.r})}
   else if(d.a==='go')open(plan());
   else if(d.a==='next')next();
