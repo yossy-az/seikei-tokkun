@@ -14,13 +14,15 @@
 <link rel="icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0d11);--ink:light-dark(#2a1116,#f9ecee);--sub:light-dark(#6d4b52,#cfaeb4);--red:#8c1a2b;--deep:#6d1020;--line:light-dark(#e6d3d6,#4a2830);--tint:light-dark(#f8ecee,#321920);--gold:#f5c542;--ok:light-dark(#1c6b57,#7fd6bd);--okb:light-dark(#e0f2ec,#173a31);--ng:light-dark(#a3182c,#ff9dab)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0d11);--ink:light-dark(#2a1116,#f9ecee);--sub:light-dark(#6d4b52,#cfaeb4);--red:#8c1a2b;--deep:#6d1020;--line:light-dark(#e6d3d6,#4a2830);--tint:light-dark(#f8ecee,#321920);--gold:#f5c542;--ok:light-dark(#1c6b57,#7fd6bd);--okb:light-dark(#e0f2ec,#173a31);--ng:light-dark(#a3182c,#ff9dab);--acc:light-dark(#8c1a2b,#f0748a);--acl:light-dark(#e58e9a,#8d4452)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:700}b{font-weight:500}
 html,body{height:100%}body{display:flex;flex-direction:column;overflow:hidden;-webkit-text-size-adjust:100%}
-button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;background:none}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){filter:brightness(.92);transform:scale(.985)}
+h2:focus{outline:none}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .w{max-width:760px;margin:auto;padding-inline:18px}
 [hidden]{display:none!important}
@@ -45,19 +47,19 @@ h1{font-size:21px}
 .dy{background:#ffffff14;border-radius:12px;padding:9px 12px;margin-top:8px;font-size:16px}
 .dy.now{background:#fff;color:#2a1116}
 .dy p{display:flex;justify-content:space-between;font-weight:500}
-.dy div{display:flex;flex-wrap:wrap;gap:0 12px;font-size:15px}
-.dy span,.dy div button{min-height:28px;display:inline-flex;align-items:center;opacity:.75;font-size:15px;padding:0}
-.dy .d{opacity:1}.dy .n{opacity:1;font-weight:700}
+.dy div{display:flex;flex-wrap:wrap;gap:0 6px;font-size:15px}
+.dy span,.dy div button{min-height:28px;display:inline-flex;align-items:center;opacity:.75;font-size:15px;padding:0 4px}
+.dy .d{opacity:1}.dy div button.d{min-height:36px;padding:0 4px}.dy .n{opacity:1;font-weight:700}
 .go{min-height:58px;margin-top:12px;line-height:1.3}
 .go small{display:block;font-weight:500;font-size:15px}
 .lnk{font-size:15px;opacity:.8}.home .lnk{min-height:30px}.c{text-align:center}
 .bar{display:grid;grid-template-columns:repeat(4,1fr) 40px;gap:6px;align-items:start;flex:none}
 .bar span{border-top:4px solid var(--line);font-size:15px;color:var(--sub);text-align:center;padding-top:4px}
-.bar .on{border-color:#e58e9a}.bar .now{border-color:var(--red);color:var(--ink);font-weight:700}
+.bar .on{border-color:var(--acl)}.bar .now{border-color:var(--acc);color:var(--ink);font-weight:700}
 .bar button{font-size:26px;line-height:1;color:var(--sub);margin-top:-8px}
 .cnt{margin:8px 0 2px;flex:none}.cnt p{display:flex;justify-content:space-between;align-items:baseline;gap:10px;line-height:1.35}
 .cnt b{font-size:20px;font-weight:700}.cnt span{font-size:15px;color:var(--sub);white-space:nowrap}.cnt .s span{font-size:14px}
-.seg{display:flex;gap:4px;margin:5px 0 3px}.seg i{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.seg u{display:block;height:100%;background:#e58e9a}.seg .on u{background:var(--red)}
+.seg{display:flex;gap:4px;margin:5px 0 3px}.seg i{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.seg u{display:block;height:100%;background:var(--acl)}.seg .on u{background:var(--acc)}.dy .seg u{background:#e58e9a}.dy .seg .on u{background:var(--red)}
 .dy.now .seg i{background:#ecdcdf}
 .dy .n{background:var(--red);color:#fff;border-radius:20px;padding:0 10px!important}
 .card{min-height:100%;display:flex;flex-direction:column;padding:clamp(10px,5vh,44px) 2px 8px;word-break:auto-phrase}
@@ -88,7 +90,7 @@ mark{background:linear-gradient(transparent 58%,light-dark(#ffd966,#8a6a10) 58%)
 .vs{display:grid;gap:8px;margin-bottom:12px}
 .vs div{border:1px solid var(--line);border-radius:12px;padding:9px 8px 10px;text-align:center;font-size:17px;line-height:1.4}
 .vs b{display:block;font-size:19px;font-weight:700;margin-bottom:3px}.vs span{display:block}
-.vs .me{border:2px solid var(--red);background:var(--tint)}.vs .me b{color:var(--ng)}
+.vs .me{border:2px solid var(--acc);background:var(--tint)}.vs .me b{color:var(--ng)}
 .wy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;margin-bottom:12px}
 .card.g{padding-top:clamp(2px,1.4vh,14px)}.card.g h2.l{margin:4px 0 12px;font-size:25px;line-height:1.45}
 .ep{list-style:none;margin:0;padding:0}.ep li{position:relative;padding:0 0 9px 24px}
@@ -107,13 +109,15 @@ h2.q{font-size:23px;font-weight:500;line-height:1.55;margin:12px 0 18px}
 .opt.y{border-color:var(--ok);background:var(--okb)}.opt.n{border-color:var(--ng);color:var(--sub)}
 .res{display:flex;gap:12px;align-items:center;padding:8px 2px;font-size:18px}
 .res b{font-size:50px;line-height:1;font-weight:700}
+@media(max-height:600px){#hemi{display:none}.home .app{justify-content:flex-start}}
+@media(max-height:500px){body{display:block;overflow-y:auto}#root,.app{height:auto!important}.app{min-height:100%}.mid{overflow:visible;flex:none}.card{min-height:0}.go,.nv{position:sticky;bottom:0}.nv .go{position:static}.nv{background:var(--bg);padding-bottom:6px}}
 .y0{color:var(--ok)}.n0{color:var(--ng)}
 .hs{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center;font-size:16px;margin-top:18px}
 .hs svg{display:block;width:100%;height:100px}.hs b{display:block;font-size:17px}
 .tag{background:var(--gold);color:#2a1116;border-radius:20px;padding:2px 12px;font-size:16px;font-weight:500;display:inline-block}
 .fl{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px;align-items:center;text-align:center;font-size:17px;margin:14px 0}
 .fl div{border-radius:10px;background:var(--tint);padding:10px 2px;line-height:1.45}.fl b{display:block;font-weight:700}
-.mt{position:relative;height:18px;border-radius:9px;background:var(--tint);margin-top:36px}.mt>i{display:block;height:100%;border-radius:9px;background:var(--red)}
+.mt{position:relative;height:18px;border-radius:9px;background:var(--tint);margin-top:36px}.mt>i{display:block;height:100%;border-radius:9px;background:var(--acc)}
 .mt span{position:absolute;top:-24px;transform:translateX(-50%);font-size:15px;color:var(--sub);white-space:nowrap}.mt span::after{content:"";position:absolute;left:50%;top:22px;height:22px;border-left:2px solid var(--ink)}
 input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 .big{font-size:25px;font-weight:700}
@@ -168,18 +172,18 @@ const QA=[
 ['v2',5,'小選挙区が3つ。得票は1区がA党60・B党40、2区がA党55・B党45、3区がA党10・B党90。議席は?','得票の合計はA党125、B党175。票で勝った党が、議席で負けることがあります。','A党2議席、B党1議席','A党1議席、B党2議席','A党0議席、B党3議席','A党3議席、B党0議席'],
 ['v3',5,'比例代表、定数4。得票はA党1000、B党600、C党400。ドント式で議席は?','1、2、3…で割り、大きい順に4つ選ぶ。1000(A)、600(B)、500(A)、400(C)です。','A党2、B党1、C党1','A党3、B党1、C党0','A党2、B党2、C党0','A党4、B党0、C党0'],
 ['v4',5,'小選挙区で落選した人が、比例代表で復活当選できるのは?','衆議院は小選挙区と比例代表に重複して立候補できます。','衆議院の選挙だけ','参議院の選挙だけ','衆議院と参議院の両方','どちらの選挙でもできない'],
-['v5',5,'国政選挙の「一票の格差」について、最高裁の判断は?','選挙をやり直す混乱を避けるため、違憲としつつ選挙は有効としてきました。','違憲と判断したことはあるが、選挙は無効にしていない','違憲と判断した選挙を、すべて無効にした','違憲と判断したことは、一度もない','国会の問題だとして、審査をしていない'],
-['x1',5,'「ねじれ国会」の説明として正しいものは?','2007年から2009年、与党は衆議院の3分の2を使って法律を成立させました。','衆議院に3分の2以上あれば、与党は否決された法律案も成立させられる','衆議院で与党が過半数を失い、必ず総選挙になる','参議院が予算を否決すると、予算は成立しない','首相の指名ができなくなり、内閣は総辞職する'],
-['x2',5,'「裁判所は、違憲審査を積極的に行うべきだ」。この考えの根拠になるのは?','反対の立場は「選挙で選ばれた国会の判断を尊重すべき」と考えます。','少数者の人権は、多数決では守れないことがあるから','裁判官は、選挙で選ばれていないから','法律は、国民の代表が決めたものだから','政治の判断は、国会に任せるべきだから'],
-['x3',5,'「裁判所は、違憲審査に控えめであるべきだ」。この考えの根拠になるのは?','民主的に選ばれた国会を重くみる立場です。','裁判官は、国民に選挙で選ばれていないから','憲法は、国の最高法規だから','少数者の人権を守る必要があるから','国会の多数派も、誤ることがあるから'],
-['x4',5,'「集団的自衛権」の説明として正しいものは?','自国への攻撃に反撃するのは個別的自衛権、国連全体で制裁するのは集団安全保障です。','密接な国が攻撃されたとき、自国への攻撃がなくても、ともに反撃する権利','自国が攻撃されたときに、自国を守るため反撃する権利','国連の加盟国が、侵略した国に共同で制裁を加えるしくみ','攻撃されるおそれだけで、相手の国を先に攻撃する権利'],
+['v5',5,'国政選挙の「一票の格差」について、最高裁の判断は?','選挙をやり直す混乱を避けるため、違憲としつつ選挙は有効としてきました。','違憲と判断したことはあるが、選挙は無効にしていない','違憲と判断した選挙を、すべて無効にしてやり直させた','違憲と判断したことは、一度もない','国会の問題だとして、審査をしていない'],
+['x1',5,'「ねじれ国会」の説明として正しいものは?','2007年から2009年、与党は衆議院の3分の2を使って法律を成立させました。','衆議院に3分の2以上あれば、与党は否決された法律案も成立させられる','衆議院で与党が過半数を失った状態で、必ず総選挙になる','参議院が予算を否決すると、衆議院が賛成しても予算は成立しない','首相の指名ができなくなり、内閣は総辞職することになる'],
+['x2',5,'「裁判所は、違憲審査を積極的に行うべきだ」。この考えの根拠になるのは?','反対の立場は「選挙で選ばれた国会の判断を尊重すべき」と考えます。','多数決では、少数者の人権を守れないから','裁判官は、選挙で選ばれないから','法律は、国民の代表が決めたから','政治の判断は、国会に任せるべきだから'],
+['x3',5,'「裁判所は、違憲審査に控えめであるべきだ」。この考えの根拠になるのは?','民主的に選ばれた国会を重くみる立場です。','裁判官は、国民に選挙で選ばれていないから','憲法は、国の最高法規だから','少数者の人権を、多数決から守る必要があるから','国会の多数派も、誤ることがあるから'],
+['x4',5,'「集団的自衛権」の説明として正しいものは?','自国への攻撃に反撃するのは個別的自衛権、国連全体で制裁するのは集団安全保障です。','密接な国が攻撃されたとき、自国への攻撃がなくても、ともに反撃する権利','自国が直接攻撃されたときに、自国を守るために必要な反撃をする権利','国連の加盟国が、侵略した国に対して共同で制裁を加えるしくみ','攻撃されるおそれだけで、相手の国を先に攻撃する権利'],
 ['x5',5,'成立した順に正しく並んでいるものは?','1992年、2001年、2015年。湾岸戦争、同時多発テロ、憲法解釈の変更のあとです。','PKO協力法→テロ対策特別措置法→平和安全法制','テロ対策特別措置法→PKO協力法→平和安全法制','PKO協力法→平和安全法制→テロ対策特別措置法','平和安全法制→PKO協力法→テロ対策特別措置法'],
 ['x6',5,'不信任決議がないのに衆議院を解散した。根拠とされる憲法の条文は?','天皇の国事行為を定めた条文です。2005年の郵政解散もこの形でした。','7条','69条','59条','96条'],
 ['w1',6,'「与党」とは?','与党以外の政党が「野党」です。','政権を担当している政党','選挙でいちばん新しくできた政党','政権に反対している政党','参議院だけに議席をもつ政党'],
 ['w2',6,'「連立政権」とは?','1つの党では議席が足りないときに組みます。','2つ以上の政党が協力してつくる政権','衆議院と参議院が合同でつくる政権','国と地方が協力してつくる政権','1つの政党だけでつくる政権'],
-['w3',6,'衆議院の「解散」とは?','参議院に解散はありません。','任期の途中で議員全員が資格を失い、総選挙になること','任期の途中で首相と大臣が全員やめること','国会の会期が終わり、議員が地元へ戻ること','3年ごとに議員の半分を選び直すこと'],
+['w3',6,'衆議院の「解散」とは?','参議院に解散はありません。','任期の途中で議員全員が資格を失い、総選挙になること','任期の途中で首相と大臣が全員やめ、内閣が代わること','国会の会期が終わり、議員が地元へ戻ること','3年ごとに議員の半分を選び直すこと'],
 ['w4',6,'参議院の選挙の特徴は?','衆議院の選挙は「総選挙」、参議院は「通常選挙」といいます。','3年ごとに半分の議員を選び直す','4年ごとに全員の議員を選び直す','解散があると全員を選び直す','首相が選挙の時期を自由に決める'],
-['w5',6,'「内閣不信任決議」とは?','可決されると、内閣は解散か総辞職を迫られます。','衆議院が「この内閣は信任できない」と決めること','参議院が大臣の責任を問うこと','国民が投票で首相をやめさせること','裁判所が内閣を違法と判断すること'],
+['w5',6,'「内閣不信任決議」とは?','可決されると、内閣は解散か総辞職を迫られます。','衆議院が「この内閣は信任できない」と決めること','参議院が、首相や大臣の責任を問う決議をすること','国民が投票で、首相をやめさせるか決めること','裁判所が、内閣の行いを憲法違反と判断すること'],
 ['a1',0,'1955年に「55年体制」が成立した直接のきっかけは?','社会党の統一に対抗して保守2党がまとまりました(保守合同)。','社会党の統一と、保守合同による自民党の結成','社会党の分裂と、自民党と公明党の連立','日本国憲法の施行と、第1回参議院選挙','安保条約の改定と、民主社会党の結成'],
 ['a2',0,'55年体制が崩れた流れとして正しいものは?','可決→解散→総選挙で過半数割れ→非自民8党派の細川内閣、という順です。','宮沢内閣の不信任案可決→総選挙→非自民連立政権','細川内閣の不信任案可決→総選挙→自社さ連立政権','宮沢内閣の問責決議→総辞職→民主党政権','竹下内閣の総辞職→参院選→自公連立政権'],
 ['a3',0,'中曽根内閣が民営化した「三公社」の組み合わせは?','郵政は小泉、道路公団も小泉内閣のときです。','国鉄・電電公社・専売公社','国鉄・郵政公社・道路公団','電電公社・郵政公社・専売公社','国鉄・日本銀行・住宅公団'],
@@ -190,7 +194,7 @@ const QA=[
 ['c1',2,'2005年に小泉首相が衆議院を解散したきっかけは?','否決したのは参議院なのに、解散したのは衆議院という点が狙われます。','郵政民営化法案が参議院で否決された','郵政民営化法案が衆議院で否決された','内閣不信任案が衆議院で可決された','首相への問責決議が参議院で可決された'],
 ['c2',2,'小泉内閣の「構造改革」の方向として正しいものは?','「小さな政府」を目指す新自由主義的な政策です。','歳出削減・民営化・規制緩和','歳出拡大・国有化・規制強化','増税・公共事業の拡大・規制強化','減税・国有化・社会保障の拡大'],
 ['c3',2,'「三位一体の改革」に含まれないものは?','国と地方の税財政の改革です。補助金削減・税源移譲・交付税見直しの3つ。','地方公務員の選挙による選出','国庫補助負担金の削減','国から地方への税源移譲','地方交付税の見直し'],
-['d1',3,'「ねじれ国会」とは、どんな状態?','法案が参議院で止まりやすくなります。','衆議院の多数派である与党が、参議院で過半数をもたない','衆議院の与党が、3分の2の議席をもたない','首相が参議院議員のなかから選ばれている','連立を組む与党どうしで政策が対立している'],
+['d1',3,'「ねじれ国会」とは、どんな状態?','法案が参議院で止まりやすくなります。','衆議院の多数派である与党が、参議院で過半数をもたない','衆議院の多数派である与党が、3分の2の議席をもたない','首相が、衆議院ではなく参議院の議員から選ばれている','連立を組む与党どうしで政策が対立している'],
 ['d2',3,'2007年にねじれ国会が生まれた原因は?','安倍(第1次)内閣のときの参院選です。','参院選で民主党が第一党になり、与党が過半数を割った','衆院選で民主党が第一党になり、政権が交代した','公明党が連立を離れ、与党が過半数を割った','郵政法案に反対した議員が自民党を離れた'],
 ['d3',3,'「宙に浮いた年金記録」問題のあと、社会保険庁に代わってできた組織は?','2010年に、公務員ではない職員による組織として発足しました。','日本年金機構','こども家庭庁','復興庁','金融庁'],
 ['d4',3,'2009年に政権交代をした民主党が、公約(マニフェスト)に掲げて実施した政策は?','子ども手当は、のちに再び児童手当になりました。','子ども手当と高校の授業料無償化','郵政民営化と三位一体の改革','消費税の導入と三公社の民営化','特定秘密保護法と平和安全法制'],
@@ -316,7 +320,7 @@ function replay(r){
   }
   open({set:r});P.ses.rep=1;save();
 }
-function leave(){if(P.ses&&P.ses.rep&&P.hold){P.sv=P.sv||{};P.sv[P.ses.set]=P.ses;P.ses=P.hold;P.hold=null}save()}
+function leave(){if(P.ses&&P.ses.rep){P.sv=P.sv||{};P.sv[P.ses.set]=P.ses;P.ses=P.hold||null;P.hold=null}save()}
 leave();
 const pos=s=>s.mode==='t'?`${s.ph===2?'✕直しのテスト':'テスト'} ${s.k+1}/${s.q.length}`:`${s.ph===2?'✕直し':'覚える'} ${s.i+1}/${s.sl.length}`;
 
@@ -373,7 +377,7 @@ function next(){
 function house(n,v){
   let p=[];[[34,7],[52,10],[70,13]].forEach(([R,k])=>{for(let j=0;j<k;j++){const q=Math.PI*j/(k-1);p.push([q,80-R*Math.cos(q),76-R*Math.sin(q)])}});
   p.sort((a,b)=>a[0]-b[0]);const w=[12,18,22][v<0?0:v];
-  return `<div><svg viewBox="0 0 160 84" aria-hidden="true">${p.map((c,i)=>`<circle cx="${c[1].toFixed(1)}" cy="${c[2].toFixed(1)}" r="5.6" style="fill:${i<w?(v<1?'#e58e9a':'var(--red)'):'var(--line)'}"/>`).join('')}</svg>${n}<b class="${v<1?'n0':''}">${v<0?'法案を否決':['過半数割れ','過半数あり','3分の2以上'][v]}</b></div>`}
+  return `<div><svg viewBox="0 0 160 84" aria-hidden="true">${p.map((c,i)=>`<circle cx="${c[1].toFixed(1)}" cy="${c[2].toFixed(1)}" r="5.6" style="fill:${i<w?(v<1?'var(--acl)':'var(--acc)'):'var(--line)'}"/>`).join('')}</svg>${n}<b class="${v<1?'n0':''}">${v<0?'法案を否決':['過半数割れ','過半数あり','3分の2以上'][v]}</b></div>`}
 // 覚えるカード: id#言葉(首相は空)#答え#くらべる#なぜ#ここが出る   [[ ]]がマーカー
 const CARD=Object.fromEntries(`w1#与党#政権を[[担当している]]政党#与党:政権を担当する側|野党:それ以外の側#「与」は、味方して力を貸すこと。政権に力を貸す党。#連立に入った党は、[[すべて与党]]。
 w2#連立政権#[[2つ以上の政党]]が組んでつくる政権#連立政権:2つ以上の党|単独政権:1つの党だけ#1つの党では、[[過半数に足りない]]から組む。#1993年の[[細川内閣]]から、連立の時代に入った。
@@ -489,10 +493,14 @@ function slide(x){
     :`<div class="card"><small>内閣をやめさせる力があるのは?</small><div class="fl" style="grid-template-columns:1fr 1fr;gap:12px;align-items:stretch"><div>衆議院<b>不信任決議</b><br>内閣は10日以内に<br><b class="n0">解散 か 総辞職</b></div><div>参議院<b>問責決議</b><br>法的な力はなく<br><b class="y0">やめなくてもよい</b></div></div>${look('参議院には<mark>解散がありません</mark>。だから、やめさせる力もない。')}</div>`;
   return card(x[1]);
 }
+let drawn=0;const GAP=navigator.webdriver&&!window.__gap?0:350; // 切り替え直後の連打を無視する時間
 function draw(){
+  drawn=performance.now();
   document.body.className=at==='home'?'home':'';document.body.dataset.v=at==='home'?'home':'x';
   $('root').innerHTML=`<div class="app">${at==='home'?home():at==='done'?done():ses()}</div>`;
   if($('yes'))vote();
+  document.body.scrollTop=0;
+  if(at!=='home'){const h=$('root').querySelector('.mid h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 }
 function home(){
   const win=IDS.filter(i=>S[i]&&S[i].b>0).length,rows=[90,125,160,195,230],tot=800;let left=N,p=[];
@@ -539,6 +547,7 @@ function vote(){const ok=yes>=310;$('yb').style.width=yes/4.65+'%';$('yr').inner
 document.addEventListener('input',e=>{if(e.target.id==='yes'){yes=+e.target.value;vote()}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if((d.o||d.r||/^(go|next|home|prev)$/.test(d.a))&&performance.now()-drawn<GAP)return;
   if(d.o)answer(+d.o);
   else if(d.r)replay(+d.r)
   else if(d.a==='go')open(plan());
@@ -548,6 +557,8 @@ document.addEventListener('click',e=>{
   else if(d.a==='ask'||d.a==='no'){ask=d.a==='ask';draw()}
   else if(d.a==='wipe'){S={};P={n:0,ses:null,rv:0,fin:0};ask=false;save();draw()}
 });
+const T0=Date.now();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&at==='home'&&Date.now()-T0>6e5)location.reload()});
 addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&at==='home')draw()});
