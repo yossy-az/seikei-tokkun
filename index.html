@@ -69,7 +69,14 @@ h1{font-size:21px}
 .opt small{display:block;font-size:15px;font-weight:700;color:var(--sub)}.opt.y small{color:var(--ok)}
 .card small{font-size:18px;color:var(--sub)}
 .card h2{font-size:31px;line-height:1.45;font-weight:700;margin:10px 0 14px}
-.card h2.l{font-size:27px}
+.card h2.l{font-size:27px;font-weight:500}
+mark{background:linear-gradient(transparent 58%,light-dark(#ffd966,#8a6a10) 58%);color:light-dark(#8c1a2b,#ffd9de);font-weight:700;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.card h2.l mark{font-size:1.08em}
+.card small mark{font-size:1.1em}
+.card:has(.sb){padding-top:0}.card .sb{margin-top:4px}.card .sb small{display:none}
+.lk{background:var(--tint);border-radius:12px;padding:12px 16px 14px;margin-top:6px}
+.lk b{font-size:15px;font-weight:700;color:var(--ng)}
+.card .lk p{font-size:20px;line-height:1.6;margin-top:2px}.lk mark{font-size:1.1em}
 .card p{font-size:19px}
 h2.q{font-size:23px;font-weight:500;line-height:1.55;margin:12px 0 18px}
 .opt{display:block;width:100%;text-align:left;padding:13px 15px;margin-bottom:9px;border:1px solid var(--line);border-radius:12px;font-size:19px;line-height:1.4;color:var(--ink)}
@@ -325,18 +332,39 @@ function house(n,v){
   let p=[];[[34,7],[52,10],[70,13]].forEach(([R,k])=>{for(let j=0;j<k;j++){const q=Math.PI*j/(k-1);p.push([q,80-R*Math.cos(q),76-R*Math.sin(q)])}});
   p.sort((a,b)=>a[0]-b[0]);const w=[12,18,22][v<0?0:v];
   return `<div><svg viewBox="0 0 160 84" aria-hidden="true">${p.map((c,i)=>`<circle cx="${c[1].toFixed(1)}" cy="${c[2].toFixed(1)}" r="5.6" style="fill:${i<w?(v<1?'#e58e9a':'var(--red)'):'var(--line)'}"/>`).join('')}</svg>${n}<b class="${v<1?'n0':''}">${v<0?'法案を否決':['過半数割れ','過半数あり','3分の2以上'][v]}</b></div>`}
+// 覚える画面で目立たせる言葉: 1枚に2〜3個まで
+const KEY={
+yoshida:'サンフランシスコ平和条約|日米安全保障条約|独立の回復',hato1:'日ソ共同宣言|国連加盟|反対がなくなって',kishi:'日米安全保障条約を改定|安保闘争',ikeda:'国民所得倍増計画|「経済の季節」',
+sato:'非核三原則|沖縄の本土復帰|1972年',tanaka:'日中共同声明|「共同声明」|福田赳夫',fukuda1:'日中平和友好条約|声明(田中)→条約(福田)',nakasone:'国鉄・電電公社・専売公社|JR、NTT、JT',
+takeshita:'消費税|3%|3%竹下→5%橋本→8%・10%安倍',miyazawa:'PKO協力法|内閣不信任案が可決|55年体制が終わりました',hosokawa:'非自民の連立政権|政治改革|小選挙区比例代表並立制',murayama:'社会党|自民党・新党さきがけ|社会党から2人目',
+koizumi:'郵政民営化法|三位一体の改革|2005年',hato2:'民主党政権の最初の首相|下の名前まで',noda:'社会保障と税の一体改革|決めたのは野田内閣|上げたのは安倍内閣',abe:'アベノミクス|平和安全法制|金融政策・財政政策・成長戦略',
+w1:'政権を担当|「野党」',w2:'2つ以上の政党|議席が足りない',w3:'議員全員が資格を失い|総選挙|参議院に解散はありません',w4:'3年ごとに半分|「通常選挙」',w5:'衆議院|解散か総辞職',
+a1:'社会党の統一|保守合同',a2:'宮沢内閣の不信任案可決|非自民連立政権|細川内閣',a3:'国鉄・電電公社・専売公社|郵政は小泉',
+b1:'小選挙区比例代表並立制|中選挙区制',b2:'自民党と共産党|「非自民・非共産」',b3:'社会党と新党さきがけ|首相の座も譲りました',b4:'浮動票|「組織票」',
+c1:'参議院で否決|解散したのは衆議院',c2:'歳出削減・民営化・規制緩和|「小さな政府」',c3:'含まれない|補助金削減・税源移譲・交付税見直し',
+d1:'参議院で過半数をもたない|参議院で止まりやすく',d2:'参院選|与党が過半数を割った',d3:'日本年金機構|社会保険庁',d4:'子ども手当|高校の授業料無償化',
+e1:'含まれない|緊縮財政|「出動」',e2:'閣議決定で憲法解釈を変更|平和安全法制が成立|憲法の条文は変わっていません',e3:'ねじれ国会が解消|自公が参議院でも過半数',e4:'2016年の参議院議員選挙|公職選挙法を改正',e6:'高齢者の意見|投票率も低い',
+v1:'死票が多く|大きな政党に有利|1人だけ',v2:'A党2議席、B党1議席|議席で負けることがあります',v3:'A党2、B党1、C党1|大きい順に4つ',v4:'衆議院の選挙だけ|重複して立候補',v5:'違憲と判断したことはある|無効にしていない|選挙は有効',
+f1:'出席議員の3分の2以上|「出席議員」|憲法59条',f2:'各議院の総議員の3分の2以上|国民投票で過半数|優越はありません',f3:'法的拘束力がなく|辞める義務は生じません',f4:'10日以内|総辞職|衆議院だけ',f5:'特別会|首相を指名',f6:'否決したものとみなせる|3分の2の再可決|60日',f7:'政治献金と選挙の票|口利き',f8:'族議員',
+y1:'衆議院の議決が、国会の議決|3分の2の再可決がいりません|30日以内',y2:'参議院が先に審議してもよい|予算だけ',y3:'衆議院が指名した人|10日以内',y4:'憲法改正の発議|「ない」|衆参が対等',
+t1:'予算だけ|310人が必要',t2:'衆議院の再可決で成立|3分の2は310人',t3:'参議院の3分の2に届かず|「各議院」',t4:'解散か総辞職|衆議院の過半数',t5:'総辞職しなくてもよい|法的拘束力はありません',t6:'参議院でも可決|両院とも過半数',t7:'与党が推す人|衆議院が優越',t8:'300人以上|「出席議員」の3分の2',
+x1:'衆議院に3分の2以上あれば|否決された法律案も成立',x2:'少数者の人権|多数決では守れない|積極的に',x3:'選挙で選ばれていない|控えめ',x4:'自国への攻撃がなくても|個別的自衛権|集団安全保障',x5:'PKO協力法→テロ対策特別措置法→平和安全法制|1992年、2001年、2015年',x6:'7条|国事行為'
+};
+const GKEY='自民党ができ|参院選に大敗|不信任案が可決|過半数割れ|細川内閣|社会党の村山|公明党|「小さな政府」|構造改革|参院が否決|衆院を解散|参院選で敗れ|政権交代|再びねじれ|消費増税|アベノミクス|ねじれ解消|集団的自衛権|安保法制|デジタル庁|こども家庭庁|維新';
+const mk=(s,k)=>{if(!k)return s;const w=k.split('|').sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return s.replace(new RegExp(w.join('|'),'g'),'<mark>$&</mark>')};
+const look=s=>`<div class="lk"><b>ここに注目</b><p>${s}</p></div>`;
 const tb=(h,R)=>`<div class="tb">${R.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
 const seats=h=>`<div class="sb">${[['衆議院',h[0],465,233,310],['参議院',h[1],248,125,166]].map(x=>`<p><span>${x[0]} ${x[2]}</span><span>与党 <b>${x[1]}</b></span></p><div class="mt"><i style="width:${x[1]/x[2]*100}%"></i><u style="left:${x[3]/x[2]*100}%"></u><u style="left:${x[4]/x[2]*100}%"></u></div>`).join('')}<small>線は過半数と3分の2。全員出席、野党は反対。</small></div>`;
 function slide(x){
-  if(x[0]==='l'&&x[1]===100)return `<div class="card"><small>衆参の意見が分かれたら?</small><h2 class="l">法律案だけ、3分の2が必要</h2>${tb('',[['法律案','出席議員の3分の2で再可決<br>(待つのは60日)'],['予算・条約','衆議院の議決が通る(30日)'],['首相の指名','衆議院の議決が通る(10日)'],['憲法改正','優越なし。両院それぞれで、総議員の3分の2']])}</div>`;
-  if(x[0]==='l'&&x[1]===101)return `<div class="card"><small>選挙のしくみは2種類</small><h2 class="l">1人だけ選ぶか、票の割合で配るか</h2>${tb('',[['小選挙区','1区で1人。死票が多く、大きな政党に有利'],['比例代表','得票に応じて配る。死票が少なく、小さな政党も議席を得やすい'],['衆議院','小選挙区と比例代表の両方'],['参議院','都道府県などの選挙区と、比例代表の両方']])}</div>`;
-  if(x[0]==='l'&&x[1]===102)return `<div class="card"><small>議席数の問題は、この順で考える</small><h2 class="l">何を決める? → 何人いる?</h2>${tb('',[['1. 決めるもの','法律案・予算・首相の指名・憲法改正・不信任のどれか'],['2. 参議院','与党が過半数なら、そのまま成立'],['3. 足りないとき','法律案なら衆議院の3分の2。予算と首相の指名は、衆議院の議決が通る']])}<p>次から、すぐに問題です。まちがえて大丈夫。</p></div>`;
-  if(x[0]==='g'){const c=GT[x[1]][1][x[2]];return `<div class="card"><small>${c[0]} ・ ${c[2]}</small><h2 class="l">${c[1]}</h2><div>${c[4]===0&&c[3]>0?'<span class="tag">ねじれ国会</span>':'&nbsp;'}</div><div class="hs">${house('衆議院の与党',c[3])}${house('参議院の与党',c[4])}</div></div>`}
+  if(x[0]==='l'&&x[1]===100)return `<div class="card"><small>衆参の意見が分かれたら?</small><h2 class="l"><mark>法律案だけ</mark>、3分の2が必要</h2>${tb('',[['法律案','<mark>出席議員の3分の2</mark>で再可決<br>(待つのは60日)'],['予算・条約','<mark>衆議院の議決が通る</mark>(30日)'],['首相の指名','<mark>衆議院の議決が通る</mark>(10日)'],['憲法改正','<mark>優越なし</mark>。両院それぞれで、総議員の3分の2']])}</div>`;
+  if(x[0]==='l'&&x[1]===101)return `<div class="card"><small>選挙のしくみは2種類</small><h2 class="l">1人だけ選ぶか、票の割合で配るか</h2>${tb('',[['小選挙区','1区で1人。<mark>死票が多く、大きな政党に有利</mark>'],['比例代表','得票に応じて配る。<mark>死票が少なく、小さな政党も</mark>議席を得やすい'],['衆議院','小選挙区と比例代表の両方'],['参議院','都道府県などの選挙区と、比例代表の両方']])}</div>`;
+  if(x[0]==='l'&&x[1]===102)return `<div class="card"><small>議席数の問題は、この順で考える</small><h2 class="l">何を決める? → 何人いる?</h2>${tb('',[['1. 決めるもの','法律案・予算・首相の指名・憲法改正・不信任のどれか'],['2. 参議院','与党が<mark>過半数</mark>なら、そのまま成立'],['3. 足りないとき','<mark>法律案なら衆議院の3分の2</mark>。予算と首相の指名は、衆議院の議決が通る']])}<p>次から、すぐに問題です。まちがえて大丈夫。</p></div>`;
+  if(x[0]==='g'){const c=GT[x[1]][1][x[2]];return `<div class="card"><small>${c[0]} ・ ${c[2]}</small><h2 class="l">${mk(c[1],GKEY)}</h2><div>${c[4]===0&&c[3]>0?'<span class="tag">ねじれ国会</span>':'&nbsp;'}</div><div class="hs">${house('衆議院の与党',c[3])}${house('参議院の与党',c[4])}</div></div>`}
   if(x[0]==='l')return x[1]===59?`<div class="card"><small>参議院が反対しても、法律にできる?</small><div class="fl"><div>衆議院<b class="y0">可決</b></div>→<div>参議院<b class="n0">否決</b></div>→<div>衆議院<b>もう一度</b></div></div><div class="mt"><i id="yb"></i><span style="left:${233/4.65}%">過半数</span><span style="left:${310/4.65}%">3分の2</span></div><input type="range" id="yes" min="0" max="465" value="${yes}" aria-label="賛成する人数"><p class="big" id="yr" aria-live="polite"></p><p>左右に動かして、成立する人数を探してください<br>(465人が出席したとき)</p></div>`
-    :`<div class="card"><small>内閣をやめさせる力があるのは?</small><div class="fl" style="grid-template-columns:1fr 1fr;gap:12px;align-items:stretch"><div>衆議院<b>不信任決議</b><br>内閣は10日以内に<br><b class="n0">解散 か 総辞職</b></div><div>参議院<b>問責決議</b><br>法的な力はなく<br><b class="y0">やめなくてもよい</b></div></div><p>参議院には解散がありません。だから、やめさせる力もない。</p></div>`;
+    :`<div class="card"><small>内閣をやめさせる力があるのは?</small><div class="fl" style="grid-template-columns:1fr 1fr;gap:12px;align-items:stretch"><div>衆議院<b>不信任決議</b><br>内閣は10日以内に<br><b class="n0">解散 か 総辞職</b></div><div>参議院<b>問責決議</b><br>法的な力はなく<br><b class="y0">やめなくてもよい</b></div></div>${look('参議院には<mark>解散がありません</mark>。だから、やめさせる力もない。')}</div>`;
   const it=by[x[1]];
-  return it.pm?`<div class="card"><small>${it.pm[2]}</small><h2>${it.pm[1].replace('(第2次以降)','')}</h2><h2 class="l" style="margin-top:0;font-weight:500">${it.pm[3]}</h2><p>${it.pm[5]}</p></div>`
-    :`<div class="card">${it.q[8]?seats(it.q[8]):''}<small>${it.q[2]}</small><h2 class="l">${it.q[4]}</h2><p>${it.q[3]}</p></div>`;
+  return it.pm?`<div class="card"><small>${it.pm[2]}</small><h2>${it.pm[1].replace('(第2次以降)','')}</h2><h2 class="l" style="margin-top:0">${mk(it.pm[3],KEY[x[1]])}</h2>${look(mk(it.pm[5],KEY[x[1]]))}</div>`
+    :`<div class="card">${it.q[8]?seats(it.q[8]):''}<small>${mk(it.q[2],KEY[x[1]])}</small><h2 class="l">${mk(it.q[4],KEY[x[1]])}</h2>${look(mk(it.q[3],KEY[x[1]]))}</div>`;
 }
 function draw(){
   document.body.className=at==='home'?'home':'';document.body.dataset.v=at==='home'?'home':'x';
