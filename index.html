@@ -2,12 +2,12 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>戦後政治 特訓</title>
+<title>公共政経3日特訓</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#8c1a2b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="政治特訓">
+<meta name="apple-mobile-web-app-title" content="公共政経特訓">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -533,7 +533,7 @@ function report(d=days()[0]){
   R.push(['中断した場所',[...new Set(g.x)].slice(-5).map(k=>`${{c:'覚える',q:'テスト',e:'解説'}[k[0]]}: ${nm(k.slice(2))}`)]);
   return {day:`${D.getMonth()+1}/${D.getDate()}`,R};
 }
-const repText=r=>`戦後政治 3日特訓 ${r.day}の記録\n`+r.R.filter(x=>x[1].length).map(x=>`\n■${x[0]}\n${x[1].map(y=>'・'+y).join('\n')}`).join('\n');
+const repText=r=>`公共政経3日特訓 ${r.day}の記録\n`+r.R.filter(x=>x[1].length).map(x=>`\n■${x[0]}\n${x[1].map(y=>'・'+y).join('\n')}`).join('\n');
 let msg='';
 // 自動で送る。届いた内容は覚えておき、変わった日だけ送り直す(圏外なら次の機会に)
 const X=load('seikei-send')||{id:Math.random().toString(36).slice(2,8).padEnd(6,'0'),off:0,sent:{},told:0};
@@ -577,7 +577,7 @@ function home(){
   p.sort((a,b)=>a[0]-b[0]);
   const g=plan(),cur=Math.min(P.n,SET.length-1),D=day(new Date(2027,0,16))-day();
   const rest=!P.ses&&P.n>0&&P.n<SET.length&&P.fin===day()&&SET[P.n][0]!==SET[P.n-1][0]&&g.set!=null;
-  return `<div class="hd"><h1>戦後政治 3日特訓</h1><span>${D>0?`本番まで${D}日`:''}</span></div>
+  return `<div class="hd"><h1>公共政経3日特訓</h1><span>${D>0?`本番まで${D}日`:''}</span></div>
   <svg id="hemi" viewBox="0 0 520 262" role="img" aria-label="完璧な問題 ${win} / ${N}">${p.map((c,i)=>`<circle cx="${c[1].toFixed(1)}" cy="${c[2].toFixed(1)}" r="12" fill="${i<win?'#f5c542':'#5a0c19'}"/>`).join('')}<text x="260" y="222" text-anchor="middle" fill="#fff" font-size="52" font-weight="700" font-family="inherit">${win}</text><text x="260" y="248" text-anchor="middle" fill="#fff" font-size="19" font-family="inherit">完璧 / ${N}</text></svg>
   ${[1,2,3].map(d=>{const L=SET.map((s,i)=>[s,i]).filter(x=>x[0][0]===d),ok=L.every(x=>x[1]<P.n);return `<div class="dy ${P.n<SET.length&&SET[cur][0]===d?'now':''}"><p>${d}日目<span>${ok?'✓ 完了':`${L.filter(x=>x[1]<P.n).length}/${L.length} 完了`}</span></p>${P.n<SET.length&&SET[cur][0]===d?today(cur).html:''}<div>${L.map(([s,i])=>i<P.n?`<button class="d" data-r="${i}">✓ ${s[1]}</button>`:`<span class="${i===P.n?'n':''}">${s[1]}</span>`).join('')}</div></div>`}).join('')}
   ${auto()&&!X.told?'<div class="tl"><p>つまずいた所を直すため、学習の記録が自動で届くようになりました。「記録を見る」で中身の確認と、オフにすることができます。</p><button data-a="told">わかった</button></div>':''}
