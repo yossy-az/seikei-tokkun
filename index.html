@@ -499,7 +499,7 @@ function slide(x){
   return card(x[1]);
 }
 // ---- 学習の記録: 端末に残し、API があればスプレッドシート(gas/Code.gs)へ自動で送る ----
-const API=''; // Apps Script のウェブアプリURL。空なら送らない
+const API='https://script.google.com/macros/s/AKfycbxd0DPgO-bNJ6MES9T6IbXgtrBvmKNWxZ7kTsr4j_sXDGZLD4YgwD4FBmQEjH320LXm/exec'; // Apps Script のウェブアプリURL。空なら送らない
 // L[日]={s:秒, c:{カード:[秒,回数,読み返し,わかりにくい,最長の1回]}, q:{問題:[秒,回数,誤答,わからない,{選んだ誤答:回数}]}, x:[中断した場所]}
 let L=load('seikei-log')||{},now=null;
 const lg=()=>L[day()]=L[day()]||{s:0,c:{},q:{},x:[]};
@@ -547,13 +547,13 @@ async function push(){
     const body={app:'seikei-tokkun',id:X.id,day:`${D.getFullYear()}-${z(D.getMonth()+1)}-${z(D.getDate())}`,cols:report(d).R.map(x=>x[1].join('\n')),
       items:[...Object.entries(g.c).map(([i,v])=>['カード',nm(i),o(v[0]),v[1],o(v[4]||0),v[2],v[3]?'印':'','','','']),...Object.entries(g.q).map(([i,v])=>['問題',nm(i),o(v[0]),v[1],'','','',v[2],v[3],Object.entries(v[4]).map(([k,n])=>`${k} ×${n}`).join('\n')])]};
     const a=await fetch(API,{method:'POST',body:JSON.stringify(body),keepalive:true});
-    if((await a.json()).ok){X.sent[d]=h;saveX()}else break;
+    if((await a.json()).ok){X.sent[d]=h;X.at=Date.now();saveX();if(at==='rep')draw()}else break;
   }}catch(e){}finally{busy=false}
 }
 addEventListener('online',push);
 function repView(){
   const r=report();
-  return `<div class="hd2"><b>${r?r.day+'の記録':'記録'}</b><button data-a="home" aria-label="閉じる">×</button></div><div class="mid rp">${r?r.R.map(x=>`<section><h2>${x[0]}</h2>${x[1].length?`<ul>${x[1].map(y=>`<li>${y}</li>`).join('')}</ul>`:'<p>なし</p>'}</section>`).join(''):'<p>まだ記録がありません。</p>'}<p class="nt">${API?'つまずいた所を直すため、記録はこのアプリを用意した人に自動で届きます。名前は送りません。':'記録はこの端末の中だけにあります。「送る」を押したときだけ、選んだ相手に送られます。'}</p>${API?`<p><button class="lnk" data-a="auto" aria-pressed="${!X.off}" style="padding:0;text-decoration:underline">この端末から自動で送る: ${X.off?'オフ':'オン'}</button></p>`:''}</div><p class="c ms" aria-live="polite">${msg}</p>${r&&!auto()?'<button class="go" data-a="send">送る</button>':''}`;
+  return `<div class="hd2"><b>${r?r.day+'の記録':'記録'}</b><button data-a="home" aria-label="閉じる">×</button></div><div class="mid rp">${r?r.R.map(x=>`<section><h2>${x[0]}</h2>${x[1].length?`<ul>${x[1].map(y=>`<li>${y}</li>`).join('')}</ul>`:'<p>なし</p>'}</section>`).join(''):'<p>まだ記録がありません。</p>'}<p class="nt">${API?'つまずいた所を直すため、記録はこのアプリを用意した人に自動で届きます。名前は送りません。':'記録はこの端末の中だけにあります。「送る」を押したときだけ、選んだ相手に送られます。'}</p>${API?`<p><button class="lnk" data-a="auto" aria-pressed="${!X.off}" style="padding:0;text-decoration:underline">この端末から自動で送る: ${X.off?'オフ':'オン'}</button></p><p class="nt">${X.at?'最後に届いた: '+(D=>`${D.getMonth()+1}/${D.getDate()} ${D.getHours()}:${String(D.getMinutes()).padStart(2,'0')}`)(new Date(X.at)):'まだ届いていません。次につながったときに送ります。'}</p>`:''}</div><p class="c ms" aria-live="polite">${msg}</p>${r&&!auto()?'<button class="go" data-a="send">送る</button>':''}`;
 }
 async function send(){
   const x=repText(report());msg='';
@@ -625,7 +625,7 @@ document.addEventListener('click',e=>{
   else if(d.a==='next')next();
   else if(d.a==='prev'){if(P.ses.i>0){P.ses.i--;ent('c:'+cid(P.ses.sl[P.ses.i]))[2]++}save();draw()}
   else if(d.a==='mark'){const g=ent('c:'+cid(P.ses.sl[P.ses.i]));g[3]=g[3]?0:1;saveL();b.setAttribute('aria-pressed',!!g[3])}
-  else if(d.a==='rep'){msg='';at='rep';draw()}
+  else if(d.a==='rep'){msg='';at='rep';draw();push()}
   else if(d.a==='send')send();
   else if(d.a==='auto'){X.off=X.off?0:1;saveX();push();draw()}
   else if(d.a==='told'){X.told=1;saveX();push();draw()}
