@@ -46,7 +46,7 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px so
 nav button{font-size:14px;color:var(--sub);border-top:3px solid transparent;padding:10px 4px 12px}
 nav button[aria-current=true]{border-color:var(--red);color:var(--ink);font-weight:700}
 main{flex:1 1 0;min-height:0;overflow-y:auto;width:100%;padding-block:14px}body[data-v=home] main{flex:none;max-height:60%}
-#q,#flow,#sort{min-height:100%;display:flex;flex-direction:column}
+#q,#flow,#sort,#get{min-height:100%;display:flex;flex-direction:column}
 </style>
 <header id="head"><div class="w">
 <div class="top"><h1>戦後政治 特訓</h1><p id="days"></p></div>
@@ -55,7 +55,7 @@ main{flex:1 1 0;min-height:0;overflow-y:auto;width:100%;padding-block:14px}body[
 <div class="key"><span><i style="background:#f5c542"></i>当選</span><span><i style="background:#e58e9a"></i>あと1回</span><span><i style="background:#5a0c19"></i>これから</span></div>
 <button class="go" id="start">今日の10問を始める</button>
 </div></header>
-<nav id="nav" aria-label="表示の切り替え"><button data-v="home">範囲別</button><button data-v="flow">流れを読む</button><button data-v="sort">並べ替え</button></nav>
+<nav id="nav" aria-label="表示の切り替え"><button data-v="home">範囲別</button><button data-v="get">わかる</button><button data-v="sort">並べ替え</button></nav>
 <style>
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .row{text-align:left;padding:8px 12px 10px;border-radius:10px;background:var(--tint);display:grid;gap:5px}
@@ -80,9 +80,39 @@ main{flex:1 1 0;min-height:0;overflow-y:auto;width:100%;padding-block:14px}body[
 .pg i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--line);margin:0 3px}.pg i.on{background:var(--red)}
 .opt em{font-style:normal;display:inline-block;min-width:1.5em;color:var(--ng);font-weight:700}
 .ms{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.ms small{display:block;color:var(--sub);font-size:13px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--tint);border-radius:12px;padding:3px;flex:none}
+.seg button{font-size:14px;color:var(--sub);border-radius:10px;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:500;box-shadow:0 1px 3px #0002}
+.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px;flex:none}
+.tl button{font-size:13px;color:var(--sub);border-top:4px solid var(--line);padding:4px 0 0}
+.tl button.on{border-color:#e58e9a}.tl button[aria-pressed=true]{border-color:var(--red);color:var(--ink);font-weight:500}
+.hs{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:center;font-size:13px;margin-top:4px}
+.hs svg{display:block;width:100%;height:78px}.hs circle{transition:fill .35s}
+.hs b{display:block;font-size:14px}
+.gov{text-align:center;font-size:13px;color:var(--sub);margin-top:2px}.gov b{color:var(--ink);font-size:15px}
+.gov em{font-style:normal;background:var(--gold);color:#2a1116;border-radius:20px;padding:2px 10px;margin-left:6px;font-weight:500}
+.st{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;width:100%;text-align:left;padding:7px 0;color:var(--sub);font-size:14px;line-height:1.5;border-bottom:1px solid var(--line);min-height:40px;align-items:center}
+.st span:first-child{font-size:13px}.st[aria-current=true]{color:var(--ink);font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:10px;flex:none}
+.two .go,.sub{min-height:46px}.sub{border:1px solid var(--line);border-radius:12px;font-size:14px}
+.pr{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:7px 12px}
+.pr button{border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.35;padding:4px 8px}
+.pr button.on{border-color:var(--red);background:var(--tint)}.pr button.y{border-color:transparent;background:var(--okb);color:var(--ok)}
+.msg{font-size:14px;min-height:3.3em;padding:8px 0;flex:none}
+.tax{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:end;margin-top:4px}
+.tax button{background:var(--tint);border-radius:8px 8px 0 0;font-size:14px;line-height:1.35;padding:6px 2px;align-self:end}
+.tax b{display:block;font-size:17px}.tax span.h{color:transparent;background:light-dark(#d9a3ac,#7a3442);border-radius:4px}
+.fl{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px;align-items:center;text-align:center;font-size:14px;margin:14px 0 20px}
+.fl div{border-radius:10px;background:var(--tint);padding:8px 2px;line-height:1.45}.fl b{display:block}
+.mt{position:relative;height:18px;border-radius:9px;background:var(--tint);margin-top:30px}.mt>i{display:block;height:100%;border-radius:9px;background:var(--red)}
+.mt span{position:absolute;top:-24px;transform:translateX(-50%);font-size:13px;color:var(--sub);white-space:nowrap}.mt span::after{content:"";position:absolute;left:50%;top:22px;height:22px;border-left:2px solid var(--ink)}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:4px 0 0}
+.big{text-align:center;font-size:20px;font-weight:500}
+.cd{border-radius:12px;background:var(--tint);padding:12px 14px;margin-top:12px;font-size:14px}.cd b{display:block;font-size:16px}
 </style>
 <main class="w">
 <section id="home"></section>
+<section id="get" hidden></section>
 <section id="flow" hidden></section>
 <section id="sort" hidden></section>
 <section id="q" hidden aria-live="polite"></section>
@@ -172,6 +202,16 @@ const FL=[
 '菅は[[デジタル庁]]、岸田は[[こども家庭庁]]。石破内閣で与党は過半数を割った。',
 '高市内閣は公明党に代わって[[日本維新の会]]と連立し、2026年の総選挙で自民党が316議席を得た。']]
 ];
+// わかる: [西暦, 出来事, 政権, 衆院, 参院]  2=3分の2以上 1=過半数 0=過半数割れ -1=法案を否決
+const GT=[
+['長期政権',[['1955年〜','自民党ができ、長期政権が続く','自民党',1,1],['1989年','汚職と消費税で、参院選に大敗','自民党',1,0],['1993年','不信任案が可決。総選挙で過半数割れ','自民党が野党へ',0,0]]],
+['連立',[['1993年','非自民がまとまり、細川内閣へ','非自民8党派',1,1],['1994年','社会党の村山を首相に立て、自民が復帰','自民・社会・さきがけ',1,1],['1999年','公明党とも組み、参院の数を固める','自民・自由・公明',1,1]]],
+['小泉',[['2001年','「小さな政府」を目指す構造改革','自民・公明など',1,1],['2005年8月','郵政民営化法案を、参院が否決','自民・公明',1,-1],['2005年9月','衆院を解散して圧勝。法案が成立','自民・公明',2,1]]],
+['ねじれ',[['2007年','参院選で敗れ、法案が通りにくくなる','自民・公明',2,0],['2009年','年金問題も重なり、政権交代','民主党中心',1,1],['2010年〜','参院選に敗れ、再びねじれ。消費増税の決定で支持を失う','民主党中心',1,0]]],
+['安倍〜',[['2013年','アベノミクス。参院選に勝ち、ねじれ解消','自民・公明',2,1],['2014年〜','集団的自衛権を容認し、安保法制へ','自民・公明',2,1],['2020年〜','菅はデジタル庁、岸田はこども家庭庁','自民・公明',1,1],['2024年','石破内閣の総選挙で、与党が過半数割れ','自民・公明',0,1],['2026年','高市内閣は維新と組み、衆院で大勝','自民・維新',2,0]]]
+];
+const PR=[['鳩山一郎','日ソ共同宣言・国連加盟','ソ連と仲直り。だから、ソ連が反対していた国連に入れた。'],['池田勇人','所得倍増','安保でもめた後、「政治」から「経済」へ話題を変えた。'],['佐藤栄作','沖縄返還・非核三原則','「核抜き」で沖縄を返してもらう。だから2つはセット。'],['田中角栄','日中共同声明','同じ1972年、アメリカの接近に続いて中国と国交を結んだ。'],['中曽根康弘','三公社の民営化','国鉄はJR、電電はNTT、専売はJTになった。']];
+const TX=[['3%','竹下','1989年',78],['5%','橋本','1997年',89],['8%','安倍','2014年',100],['10%','安倍','2019年',111]];
 const items=[...PM.map(p=>({id:p[0],s:p[4],pm:p})),...QA.map(q=>({id:q[0],s:q[1],q}))].sort((a,b)=>a.s-b.s);
 const by=Object.fromEntries(items.map(i=>[i.id,i]));
 const N=items.length;
@@ -182,6 +222,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const box=i=>S[i]?S[i].b:-1;
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let view='home',ses=null,srt=null,hide=true,ask=0,fi=0;
+let gt=0,gs=0,gi=0,sel=null,got=[],pm="左と右を1つずつ押して、組にしてください。",pl=shuf([0,1,2,3,4]),law=59,yes=280,wh=null;
 
 const top0=()=>{document.querySelector('main').scrollTop=0};
 function head(){
@@ -237,7 +278,60 @@ function drawHome(){
 }
 function drawFlow(){
   const f=FL[fi];
-  $('flow').innerHTML=`<div class="pt"><span>${f[0]}</span><button class="lnk" data-h="${hide?0:1}">${hide?'全部見せる':'赤シートで隠す'}</button></div><article class="sc"><h3>${f[1]}</h3>${f[2].map(t=>`<p>${t.replace(/\[\[(.+?)\]\]/g,(m,w)=>`<button class="k${hide?' h':''}" ${hide?'aria-label="隠れた言葉"':''} data-w="${w}">${w}</button>`)}</p>`).join('')}</article><div class="pg"><button data-f="-1" ${fi?'':'disabled'}>前へ</button><span aria-label="${fi+1} / ${FL.length}">${FL.map((_,i)=>`<i class="${i===fi?'on':''}"></i>`).join('')}</span><button data-f="1" ${fi<FL.length-1?'':'disabled'}>次へ</button></div>`;
+  $('flow').innerHTML=`<div class="pt"><button class="lnk" data-v="get" style="padding:0">戻る</button><span>${f[0]}</span><button class="lnk" data-h="${hide?0:1}">${hide?'全部見せる':'赤シートで隠す'}</button></div><article class="sc"><h3>${f[1]}</h3>${f[2].map(t=>`<p>${t.replace(/\[\[(.+?)\]\]/g,(m,w)=>`<button class="k${hide?' h':''}" ${hide?'aria-label="隠れた言葉"':''} data-w="${w}">${w}</button>`)}</p>`).join('')}</article><div class="pg"><button data-f="-1" ${fi?'':'disabled'}>前へ</button><span aria-label="${fi+1} / ${FL.length}">${FL.map((_,i)=>`<i class="${i===fi?'on':''}"></i>`).join('')}</span><button data-f="1" ${fi<FL.length-1?'':'disabled'}>次へ</button></div>`;
+}
+const sv=(b,a)=>b.map((x,i)=>`<button data-${a}="${x[0]}" aria-pressed="${x[2]}">${x[1]}</button>`).join('');
+function house(n,v){
+  let p=[];[[34,7],[52,10],[70,13]].forEach(([R,k])=>{for(let j=0;j<k;j++){const q=Math.PI*j/(k-1);p.push([q,80-R*Math.cos(q),76-R*Math.sin(q)])}});
+  p.sort((a,b)=>a[0]-b[0]);const w=[12,18,22][v<0?0:v];
+  return `<div><svg viewBox="0 0 160 84" aria-hidden="true">${p.map((c,i)=>`<circle cx="${c[1].toFixed(1)}" cy="${c[2].toFixed(1)}" r="5.6" style="fill:${i<w?(v<1?'#e58e9a':'var(--red)'):'var(--line)'}"/>`).join('')}</svg>${n}<b class="${v<1?'n0':''}">${v<0?'法案を否決':['過半数割れ','過半数あり','3分の2以上'][v]}</b></div>`}
+function drawGet(){
+  let h=`<div class="seg">${sv([[0,'5場面',gt===0],[1,'首相',gt===1],[2,'仕組み',gt===2]],'g')}</div>`;
+  if(gt===0){
+    const S5=GT[gs][1],c=S5[gi],last=gi===S5.length-1;
+    h+=`<div class="tl">${GT.map((g,i)=>`<button data-c="${i}" class="${i<gs?'on':''}" aria-pressed="${i===gs}">${g[0]}</button>`).join('')}</div>
+    <p class="gov" style="margin-top:8px">政権 <b>${c[2]}</b>${c[4]===0&&c[3]>0?'<em>ねじれ国会</em>':''}</p>
+    <div class="hs">${house('衆議院の与党',c[3])}${house('参議院の与党',c[4])}</div><p class="c note" style="font-size:13px">点の数は割合のイメージです</p>
+    <div style="margin-top:8px">${S5.slice(0,gi+1).map((x,i)=>`<button class="st" data-t="${i}" aria-current="${i===gi}"><span>${x[0]}</span><span>${x[1]}</span></button>`).join('')}</div>
+    <div class="push">${last?`<p class="c"><button class="lnk" data-s="${gs}">この場面の問題を解く</button><button class="lnk" data-v="flow">赤シートで読む</button></p>`:''}<div class="two" style="padding-top:4px"><button class="sub" data-n="-1" ${gs+gi?'':'disabled style="opacity:.35"'}>戻る</button><button class="go" data-n="1">${!last?'次に何が起きた?':gs<4?'次の場面へ':'最初から'}</button></div></div>`;
+  }else if(gt===1){
+    h+=`<p class="msg" aria-live="polite">${pm}</p><div class="pr">${PR.map((x,i)=>{const k=pl[i];return `<button data-p="L${i}" class="${got.includes(i)?'y':sel==='L'+i?'on':''}">${x[0]}</button><button data-p="R${k}" class="${got.includes(k)?'y':sel==='R'+k?'on':''}">${PR[k][1]}</button>`}).join('')}</div>
+    <p class="note" style="margin-top:16px">消費税の階段。だれが上げた?押すと出ます。</p><div class="tax">${TX.map(x=>`<button data-x="1" style="height:${x[3]}px"><b>${x[0]}</b><span class="h">${x[1]}</span><br><small>${x[2]}</small></button>`).join('')}</div>
+    <div class="push" style="padding-top:12px"><button class="sub" style="width:100%" data-a="re">もう一度やる</button></div>`;
+  }else{
+    h+=`<div class="seg" style="margin-top:10px">${sv([[59,'59条 法案の再可決',law===59],[69,'69条 内閣を辞めさせる',law===69]],'l')}</div>`;
+    if(law===59)h+=`<div class="fl"><div>衆議院<b class="y0">可決</b></div>→<div>参議院<b class="n0">否決</b></div>→<div>衆議院<b>もう一度</b></div></div>
+      <p class="note">賛成する人数を動かしてみてください(465人が出席したとき)</p>
+      <div class="mt"><i id="yb"></i><span style="left:${233/4.65}%">過半数</span><span style="left:${310/4.65}%">3分の2</span></div>
+      <input type="range" id="yes" min="0" max="465" value="${yes}" aria-label="賛成する人数"><p class="big" id="yr" aria-live="polite"></p><p class="c note" id="yw"></p>
+      <div class="cd"><b>数えるのは「出席議員」</b>「総議員」の3分の2は憲法改正の発議。入れ替えて出題されます。</div>`;
+    else h+=`<p class="note" style="margin:14px 0 8px">どちらの議院が動く?</p><div class="two" style="padding:0"><button class="sub" data-y="s" style="${wh==='s'?'border-color:var(--red);background:var(--tint)':''}">衆議院<br>内閣不信任決議</button><button class="sub" data-y="p" style="${wh==='p'?'border-color:var(--red);background:var(--tint)':''}">参議院<br>問責決議</button></div>`+(wh==='s'?`<div class="cd"><b class="n0">内閣は必ず動く</b>10日以内に、次のどちらかを選びます。</div><div class="fl" style="grid-template-columns:1fr auto 1fr;margin:12px 0"><div><b>衆議院を解散</b>国民に聞く</div>か<div><b>総辞職</b>内閣が辞める</div></div><p class="note">衆議院だけの力です。だから内閣も、衆議院を解散して対抗できます。</p>`:wh==='p'?`<div class="cd"><b class="y0">辞めなくてもよい</b>法的拘束力がなく、政治的な圧力にとどまります。</div><p class="note" style="margin-top:12px">参議院に解散はありません。だから、内閣を辞めさせる力も与えられていない、と考えると覚えやすくなります。</p>`:'');
+    h+=`<div class="push" style="padding-top:12px"><button class="go" data-s="5">仕組みの問題を解く</button></div>`;
+  }
+  $('get').innerHTML=h;if($('yes'))vote();
+}
+function vote(){const ok=yes>=310;$('yb').style.width=yes/4.65+'%';$('yr').innerHTML=`${yes}人 → <span class="${ok?'y0':'n0'}">${ok?'成立':'成立しない'}</span>`;$('yw').textContent=ok?'参議院が反対のままでも、法律になります。':yes>=233?'過半数でも、まだ足りません。':'過半数にも届いていません。'}
+document.addEventListener('input',e=>{if(e.target.id==='yes'){yes=+e.target.value;vote()}});
+function getClick(b,d){
+  if(d.g){gt=+d.g}
+  else if(d.c){gs=+d.c;gi=0}
+  else if(d.t){gi=+d.t}
+  else if(d.n){
+    if(d.n>0){if(gi<GT[gs][1].length-1)gi++;else{gs=(gs+1)%5;gi=0}}
+    else if(gi)gi--;else if(gs){gs--;gi=GT[gs][1].length-1}
+  }
+  else if(d.l){law=+d.l}
+  else if(d.y){wh=d.y}
+  else if(d.x){b.querySelector('span').classList.toggle('h');return true}
+  else if(d.a==='re'){sel=null;got=[];pl=shuf([0,1,2,3,4]);pm='左と右を1つずつ押して、組にしてください。'}
+  else if(d.p){
+    const k=+d.p[1];if(got.includes(k))return true;
+    if(!sel||sel[0]===d.p[0])sel=d.p;
+    else if(sel[1]===d.p[1]){got.push(k);sel=null;pm=`<b class="y0">${PR[k][0]}</b> ${PR[k][2]}`}
+    else{sel=null;pm='<b class="n0">ちがう組です。</b> もう一度選んでください。'}
+  }
+  else return false;
+  drawGet();top0();return true;
 }
 function newSort(){srt={k:shuf(PM.map((_,i)=>i)).slice(0,4),t:[],done:false}}
 function drawSort(){
@@ -247,13 +341,14 @@ function drawSort(){
 }
 function draw(){
   document.body.dataset.v=view;
-  for(const v of['home','flow','sort','q'])$(v).hidden=v!==view;
+  for(const v of['home','get','flow','sort','q'])$(v).hidden=v!==view;
   $('head').hidden=view!=='home';$('nav').hidden=view==='q';
-  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===view));
-  if(view==='home'){head();drawHome()}else if(view==='flow')drawFlow();else if(view==='sort')drawSort();else drawQ();
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===(view==='flow'?'get':view)));
+  if(view==='home'){head();drawHome()}else if(view==='get')drawGet();else if(view==='flow')drawFlow();else if(view==='sort')drawSort();else drawQ();
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(view==='get'&&!b.closest('nav')&&getClick(b,d))return;
   if(b.id==='start')begin(null);
   else if(d.v){view=d.v;draw();top0()}
   else if(d.s)begin(+d.s);
