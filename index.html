@@ -59,6 +59,9 @@ h1{font-size:21px}
 .bar button{font-size:26px;line-height:1;color:var(--sub);margin-top:-8px}
 .cnt{margin:8px 0 2px;flex:none}.cnt p{display:flex;justify-content:space-between;align-items:baseline;gap:10px;line-height:1.35}
 .cnt b{font-size:20px;font-weight:700}.cnt span{font-size:15px;color:var(--sub);white-space:nowrap}.cnt .s span{font-size:14px}
+.cnt .fg{margin:-9px 0 -9px auto;min-height:36px;padding:0 11px;font-size:13px;color:var(--sub);position:relative}.fg::before{content:"";position:absolute;inset:5px 0;border:1px solid var(--line);border-radius:20px}.fg[aria-pressed=true]{color:var(--ng);font-weight:700}.fg[aria-pressed=true]::before{border:2px solid var(--ng)}
+.hd2{display:flex;justify-content:space-between;align-items:center;flex:none}.hd2 b{font-size:21px;font-weight:700}.hd2 button{width:44px;font-size:26px;color:var(--sub)}
+.rp section{padding:10px 0;border-bottom:1px solid var(--line)}.rp h2{font-size:15px;color:var(--ng)}.rp ul{margin:2px 0 0;padding-left:1.1em}.rp li{font-size:17px;line-height:1.55}.rp p{font-size:16px;color:var(--sub)}.rp .nt{font-size:14px;margin-top:12px}.ms{font-size:15px;color:var(--ok);flex:none}
 .seg{display:flex;gap:4px;margin:5px 0 3px}.seg i{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.seg u{display:block;height:100%;background:var(--acl)}.seg .on u{background:var(--acc)}.dy .seg u{background:#e58e9a}.dy .seg .on u{background:var(--red)}
 .dy.now .seg i{background:#ecdcdf}
 .dy .n{background:var(--red);color:#fff;border-radius:20px;padding:0 10px!important}
@@ -353,7 +356,8 @@ function make(){
 }
 function answer(j){
   const s=P.ses,c=s.cur;if(c.p!=null)return;c.p=j;
-  const id=s.q[s.k],o=S[id],T=day(),ok=c.o[j]===c.a;
+  const id=s.q[s.k],o=S[id],T=day(),ok=c.o[j]===c.a,g=ent('q:'+id);
+  g[1]++;if(!ok){if(j===9)g[3]++;else{g[2]++;g[4][c.o[j]]=(g[4][c.o[j]]||0)+1}}
   if(ok){if(!o||o.b===0||o.d<=T){const b=Math.min((o?o.b:0)+1,4);S[id]={b,d:T+[0,1,3,7,14][b],m:o&&o.m||0}}}
   else{S[id]={b:0,d:T,m:(o&&o.m||0)+1};s.miss.push(id)}
   save();draw();
@@ -493,11 +497,57 @@ function slide(x){
     :`<div class="card"><small>内閣をやめさせる力があるのは?</small><div class="fl" style="grid-template-columns:1fr 1fr;gap:12px;align-items:stretch"><div>衆議院<b>不信任決議</b><br>内閣は10日以内に<br><b class="n0">解散 か 総辞職</b></div><div>参議院<b>問責決議</b><br>法的な力はなく<br><b class="y0">やめなくてもよい</b></div></div>${look('参議院には<mark>解散がありません</mark>。だから、やめさせる力もない。')}</div>`;
   return card(x[1]);
 }
+// ---- 学習の記録: この端末の中だけに残す。外へ出るのは「送る」を押したときだけ ----
+// L[日]={s:秒, c:{カード:[秒,回数,読み返し,わかりにくい,最長の1回]}, q:{問題:[秒,回数,誤答,わからない,{選んだ誤答:回数}]}, x:[中断した場所]}
+let L=load('seikei-log')||{},now=null;
+const lg=()=>L[day()]=L[day()]||{s:0,c:{},q:{},x:[]};
+const saveL=()=>{try{localStorage.setItem('seikei-log',JSON.stringify(L))}catch(e){}};
+const cid=x=>x[0]==='c'?x[1]:x[0]==='g'?`g${x[1]}-${x[2]}`:'l'+x[1];
+function where(){const s=P.ses;if(at!=='ses'||!s)return null;return s.mode!=='t'?'c:'+cid(s.sl[s.i]):(s.cur.p==null?'q:':'e:')+s.q[s.k]}
+const ent=k=>{const g=lg(),i=k.slice(2);return k[0]==='c'?g.c[i]=g.c[i]||[0,0,0,0]:g.q[i]=g.q[i]||[0,0,0,0,{}]};
+// 見ていた時間を足す。置きっぱなしは1回2分までにする
+function flush(){if(!now)return;const s=Math.min((Date.now()-now.t)/1000,120);lg().s+=s;if(now.k[0]!=='e'){const g=ent(now.k);g[0]+=s;if(now.k[0]==='c')g[4]=Math.max(g[4]||0,s)}now.t=Date.now();saveL()}
+function watch(){const k=where();if(now&&now.k===k)return;flush();now=k?{k,t:Date.now()}:null;if(k&&k[0]==='c'){ent(k)[1]++;saveL()}}
+function stopAt(){const k=where();if(!k)return;const x=lg().x;if(x[x.length-1]!==k)x.push(k);saveL()}
+const LN={59:'59条の図',69:'69条の図',100:'衆議院の優越の表',101:'選挙のしくみの表',102:'議席数の考え方'};
+function nm(i){if(by[i])return CARD[i]?term(i):i;if(i[0]==='g'){const[a,b]=i.slice(1).split('-');const c=GT[a][1][b];return `${c[0]} ${c[1]}`}return LN[i.slice(1)]||i}
+function report(){
+  const ds=Object.keys(L).map(Number).filter(d=>L[d].s>5).sort((a,b)=>b-a),d=ds[0];if(d==null)return null;
+  const g=L[d],D=new Date(d*864e5),C=Object.entries(g.c),Q=Object.entries(g.q);
+  const med=a=>{a=[...a].sort((x,y)=>x-y);return a[a.length>>1]||0};
+  // 同じ種類のカードどうしで比べ、とくに長く見ていたもの
+  const kind=i=>i[0]==='g'&&/\d/.test(i[1])?'g':i[0]==='l'&&/\d/.test(i[1])?'l':'c',M={};for(const k of['g','l','c'])M[k]=med(C.filter(x=>kind(x[0])===k).map(x=>x[1][4]||0));
+  const slow=C.map(([i,v])=>[i,v[4]||0,v]).filter(x=>x[1]>=12&&x[1]>=1.7*M[kind(x[0])]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const mq=med(Q.map(x=>x[1][0]/Math.max(1,x[1][1])));
+  const sec=n=>Math.round(n)+'秒',R=[];
+  const done=SET.filter((s,i)=>i<P.n).length;
+  R.push(['進み',[`${done}/${SET.length}テーマ完了、学習 ${Math.max(1,Math.round(g.s/60))}分`]]);
+  R.push(['分かりにくいと印を付けたカード',C.filter(x=>x[1][3]).map(x=>nm(x[0]))]);
+  R.push(['長く止まったカード',slow.map(x=>`${nm(x[0])}(${sec(x[1])})`)]);
+  R.push(['読み返したカード',C.filter(x=>x[1][2]).sort((a,b)=>b[1][2]-a[1][2]).slice(0,5).map(x=>`${nm(x[0])}(${x[1][2]}回)`)]);
+  R.push(['まちがえた問題',Q.filter(x=>x[1][2]||x[1][3]).sort((a,b)=>b[1][2]+b[1][3]-a[1][2]-a[1][3]).slice(0,8).map(([i,v])=>`${nm(i)} ×${v[2]+v[3]}${v[3]?`(わからない${v[3]})`:''}${Object.keys(v[4]).length?' → '+Object.keys(v[4]).slice(0,2).map(o=>`「${o}」`).join(''):''}`)]);
+  R.push(['正解でも時間がかかった問題',Q.filter(x=>!x[1][2]&&!x[1][3]&&x[1][1]&&x[1][0]/x[1][1]>=Math.max(15,1.8*mq)).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]).slice(0,5).map(x=>`${nm(x[0])}(${sec(x[1][0]/x[1][1])})`)]);
+  R.push(['中断した場所',[...new Set(g.x)].slice(-5).map(k=>`${{c:'覚える',q:'テスト',e:'解説'}[k[0]]}: ${nm(k.slice(2))}`)]);
+  return {day:`${D.getMonth()+1}/${D.getDate()}`,R};
+}
+const repText=r=>`戦後政治 3日特訓 ${r.day}の記録\n`+r.R.filter(x=>x[1].length).map(x=>`\n■${x[0]}\n${x[1].map(y=>'・'+y).join('\n')}`).join('\n');
+let msg='';
+function repView(){
+  const r=report();
+  return `<div class="hd2"><b>${r?r.day+'の記録':'記録'}</b><button data-a="home" aria-label="閉じる">×</button></div><div class="mid rp">${r?r.R.map(x=>`<section><h2>${x[0]}</h2>${x[1].length?`<ul>${x[1].map(y=>`<li>${y}</li>`).join('')}</ul>`:'<p>なし</p>'}</section>`).join(''):'<p>まだ記録がありません。</p>'}<p class="nt">記録はこの端末の中だけにあります。「送る」を押したときだけ、選んだ相手に送られます。</p></div><p class="c ms" aria-live="polite">${msg}</p>${r?'<button class="go" data-a="send">送る</button>':''}`;
+}
+async function send(){
+  const x=repText(report());msg='';
+  try{if(navigator.share){await navigator.share({text:x});return}throw 0}
+  catch(e){if(e&&e.name==='AbortError')return;try{await navigator.clipboard.writeText(x);msg='コピーしました。LINEなどに貼り付けてください。'}catch(_){msg='送れませんでした。この画面のスクリーンショットを送ってください。'}}
+  draw();
+}
+
 let drawn=0;const GAP=navigator.webdriver&&!window.__gap?0:350; // 切り替え直後の連打を無視する時間
 function draw(){
-  drawn=performance.now();
+  drawn=performance.now();watch();
   document.body.className=at==='home'?'home':'';document.body.dataset.v=at==='home'?'home':'x';
-  $('root').innerHTML=`<div class="app">${at==='home'?home():at==='done'?done():ses()}</div>`;
+  $('root').innerHTML=`<div class="app">${at==='home'?home():at==='done'?done():at==='rep'?repView():ses()}</div>`;
   if($('yes'))vote();
   document.body.scrollTop=0;
   if(at!=='home'){const h=$('root').querySelector('.mid h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
@@ -512,7 +562,7 @@ function home(){
   <svg id="hemi" viewBox="0 0 520 262" role="img" aria-label="完璧な問題 ${win} / ${N}">${p.map((c,i)=>`<circle cx="${c[1].toFixed(1)}" cy="${c[2].toFixed(1)}" r="12" fill="${i<win?'#f5c542':'#5a0c19'}"/>`).join('')}<text x="260" y="222" text-anchor="middle" fill="#fff" font-size="52" font-weight="700" font-family="inherit">${win}</text><text x="260" y="248" text-anchor="middle" fill="#fff" font-size="19" font-family="inherit">完璧 / ${N}</text></svg>
   ${[1,2,3].map(d=>{const L=SET.map((s,i)=>[s,i]).filter(x=>x[0][0]===d),ok=L.every(x=>x[1]<P.n);return `<div class="dy ${P.n<SET.length&&SET[cur][0]===d?'now':''}"><p>${d}日目<span>${ok?'✓ 完了':`${L.filter(x=>x[1]<P.n).length}/${L.length} 完了`}</span></p>${P.n<SET.length&&SET[cur][0]===d?today(cur).html:''}<div>${L.map(([s,i])=>i<P.n?`<button class="d" data-r="${i}">✓ ${s[1]}</button>`:`<span class="${i===P.n?'n':''}">${s[1]}</span>`).join('')}</div></div>`}).join('')}
   <button class="go" data-a="go">${rest?`${SET[P.n][0]}日目に進む`:g.go}<small>${rest?'今日の分は完了。続きは明日がおすすめ':g.sub}</small></button>
-  <p class="c" style="height:30px;margin-bottom:-6px">${bad?'<b>記録を保存できていません。Safariの設定を確認してください</b>':ask?'記録をすべて消しますか? <button class="lnk" data-a="wipe"><b>消す</b></button> <button class="lnk" data-a="no">やめる</button>':P.n||P.ses?'<button class="lnk" data-a="ask">最初からやり直す</button>':''}</p>`;
+  <p class="c" style="height:30px;margin-bottom:-6px">${bad?'<b>記録を保存できていません。Safariの設定を確認してください</b>':ask?'記録をすべて消しますか? <button class="lnk" data-a="wipe"><b>消す</b></button> <button class="lnk" data-a="no">やめる</button>':P.n||P.ses?'<button class="lnk" data-a="rep">記録を見る</button> <button class="lnk" data-a="ask">最初からやり直す</button>':''}</p>`;
 }
 // えらんだ誤答が、本当は何だったのか
 function why(id,o){
@@ -530,7 +580,8 @@ function theme(s){
   const n=s.mode==='t'?`${s.k+1}/${s.q.length}問`:`${s.i+1}/${s.sl.length}枚`;
   if(s.set<0)return `<div class="cnt"><p><b>復習</b><span>${n}</span></p><p class="s"><span>前に学んだ問題の確認</span></p></div>`;
   const t=today(s.set);
-  return `<div class="cnt"><p><b>${s.name}</b><span>${n}</span></p><p class="s"><span>${s.ph===2&&s.mode!=='t'?'まちがえた問題だけ、覚え直します':TH[s.set]}</span><span>${t.d}日目 ${t.done}/${t.all}完了</span></p>${t.html}</div>`;
+  const mk1=s.mode==='t'?'':`<button class="fg" data-a="mark" aria-pressed="${!!(lg().c[cid(s.sl[s.i])]||[])[3]}">わかりにくい</button>`;
+  return `<div class="cnt"><p><b>${s.name}</b>${mk1}<span>${n}</span></p><p class="s"><span>${s.ph===2&&s.mode!=='t'?'まちがえた問題だけ、覚え直します':TH[s.set]}</span><span>${t.d}日目 ${t.done}/${t.all}完了</span></p>${t.html}</div>`;
 }
 function ses(){
   const s=P.ses,T=s.mode==='t',c=s.cur;
@@ -541,7 +592,7 @@ function ses(){
 }
 function done(){
   const l=P.last,g=plan(),end=P.n<SET.length&&P.n>0&&g.set!=null&&P.fin===day()&&SET[P.n][0]!==SET[P.n-1][0],all=P.n>=SET.length;
-  return `<div class="bar">${['覚える','テスト','✕ 直し','完璧'].map((n,i)=>`<span class="${i===3?'now':'on'}">${n}</span>`).join('')}<i></i></div><div class="mid"><div class="${(l.wr||[]).length?'c':'card ctr'}"><div class="dn">✓</div><h2 class="dh">${l.name}、完璧</h2><p>${l.first===l.tot?`${l.tot}問すべて一発正解`:`一発正解 ${l.first}問、直した問題 ${l.tot-l.first}問`}</p>${end?`<p style="margin-top:14px">${SET[P.n-1][0]}日目はこれで終わりです。また明日。</p>`:all?'<p style="margin-top:14px">明日からは、1日1回の復習だけで大丈夫です。</p>':''}</div>${(l.wr||[]).length?`<div class="ml"><b>まちがえた問題の正解</b>${l.wr.map(i=>{const x=by[i];return `<p><small>${x.pm?x.pm[3]:x.q[2]}</small>${x.pm?x.pm[1]:x.q[4]}</p>`}).join('')}</div>`:''}</div>`+(end||all?'<button class="go" data-a="home">今日はここまで</button>':`<button class="go" data-a="go">次へ<small>${g.go}</small></button><p class="c"><button class="lnk" data-a="home">今日はここまで</button></p>`);
+  return `<div class="bar">${['覚える','テスト','✕ 直し','完璧'].map((n,i)=>`<span class="${i===3?'now':'on'}">${n}</span>`).join('')}<i></i></div><div class="mid"><div class="${(l.wr||[]).length?'c':'card ctr'}"><div class="dn">✓</div><h2 class="dh">${l.name}、完璧</h2><p>${l.first===l.tot?`${l.tot}問すべて一発正解`:`一発正解 ${l.first}問、直した問題 ${l.tot-l.first}問`}</p>${end?`<p style="margin-top:14px">${SET[P.n-1][0]}日目はこれで終わりです。また明日。</p>`:all?'<p style="margin-top:14px">明日からは、1日1回の復習だけで大丈夫です。</p>':''}</div>${(l.wr||[]).length?`<div class="ml"><b>まちがえた問題の正解</b>${l.wr.map(i=>{const x=by[i];return `<p><small>${x.pm?x.pm[3]:x.q[2]}</small>${x.pm?x.pm[1]:x.q[4]}</p>`}).join('')}</div>`:''}</div>`+(end||all?'<div class="nv"><button class="bk" data-a="rep">記録を送る</button><button class="go" data-a="home">今日はここまで</button></div>':`<button class="go" data-a="go">次へ<small>${g.go}</small></button><p class="c"><button class="lnk" data-a="home">今日はここまで</button></p>`);
 }
 function vote(){const ok=yes>=310;$('yb').style.width=yes/4.65+'%';$('yr').innerHTML=`${yes}人 → <span class="${ok?'y0':'n0'}">${ok?'成立':'成立しない'}</span>`}
 document.addEventListener('input',e=>{if(e.target.id==='yes'){yes=+e.target.value;vote()}});
@@ -552,15 +603,18 @@ document.addEventListener('click',e=>{
   else if(d.r)replay(+d.r)
   else if(d.a==='go')open(plan());
   else if(d.a==='next')next();
-  else if(d.a==='prev'){if(P.ses.i>0)P.ses.i--;save();draw()}
-  else if(d.a==='home'){leave();at='home';draw()}
+  else if(d.a==='prev'){if(P.ses.i>0){P.ses.i--;ent('c:'+cid(P.ses.sl[P.ses.i]))[2]++}save();draw()}
+  else if(d.a==='mark'){const g=ent('c:'+cid(P.ses.sl[P.ses.i]));g[3]=g[3]?0:1;saveL();b.setAttribute('aria-pressed',!!g[3])}
+  else if(d.a==='rep'){msg='';at='rep';draw()}
+  else if(d.a==='send')send();
+  else if(d.a==='home'){stopAt();leave();at='home';draw()}
   else if(d.a==='ask'||d.a==='no'){ask=d.a==='ask';draw()}
-  else if(d.a==='wipe'){S={};P={n:0,ses:null,rv:0,fin:0};ask=false;save();draw()}
+  else if(d.a==='wipe'){S={};L={};now=null;saveL();P={n:0,ses:null,rv:0,fin:0};ask=false;save();draw()}
 });
 const T0=Date.now();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&at==='home'&&Date.now()-T0>6e5)location.reload()});
-addEventListener('pagehide',save);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+addEventListener('pagehide',()=>{flush();save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAt();flush();now=null;save()}else watch()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&at==='home')draw()});
 draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
