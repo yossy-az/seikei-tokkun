@@ -303,7 +303,7 @@ const SET=[
 const TH=['ニュースを読むための5つの言葉','長期政権の始まりと首相たち','汚職と不信で、長期政権が終わる','1党では決められない時代へ','郵政民営化と小さな政府','参院選の敗北から民主党政権へ','安保法制と18歳選挙権、いまの政治','小選挙区と比例代表のちがい','衆参の意見が分かれたら?','不信任・解散・総辞職','議席の数から結果を読む','共通テストに近い形で解く','まちがえやすい問題をもう一度'];
 const by={};PM.forEach(p=>by[p[0]]={pm:p});QA.forEach(q=>by[q[0]]={q});
 const IDS=SET.flatMap(s=>s[5]?s[5].split(' '):[]),N=IDS.length;
-const day=(d=new Date())=>Math.round(new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()/864e5);
+const day=(d=new Date())=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5;
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let S=load('seikei-v1')||{},P=load('seikei-p2');
 if(!P){P=load('seikei-p1')||{n:0,ses:null,rv:0,fin:0};if(P.ses&&P.ses.set>5)P.ses=null;P.n=[0,1,2,3,4,5,6,6,7,8,8,8][P.n]||0} // 前の版の進みを引きつぐ
@@ -531,7 +531,7 @@ function report(d=days()[0]){
   R.push(['まちがえた問題',Q.filter(x=>x[1][2]||x[1][3]).sort((a,b)=>b[1][2]+b[1][3]-a[1][2]-a[1][3]).slice(0,8).map(([i,v])=>`${nm(i)} ×${v[2]+v[3]}${v[3]?`(わからない${v[3]})`:''}${Object.keys(v[4]).length?' → '+Object.keys(v[4]).slice(0,2).map(o=>`「${o}」`).join(''):''}`)]);
   R.push(['正解でも時間がかかった問題',Q.filter(x=>!x[1][2]&&!x[1][3]&&x[1][1]&&x[1][0]/x[1][1]>=Math.max(15,1.8*mq)).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1]).slice(0,5).map(x=>`${nm(x[0])}(${sec(x[1][0]/x[1][1])})`)]);
   R.push(['中断した場所',[...new Set(g.x)].slice(-5).map(k=>`${{c:'覚える',q:'テスト',e:'解説'}[k[0]]}: ${nm(k.slice(2))}`)]);
-  return {day:`${D.getMonth()+1}/${D.getDate()}`,R};
+  return {day:`${D.getUTCMonth()+1}/${D.getUTCDate()}`,R};
 }
 const repText=r=>`公共政経3日特訓 ${r.day}の記録\n`+r.R.filter(x=>x[1].length).map(x=>`\n■${x[0]}\n${x[1].map(y=>'・'+y).join('\n')}`).join('\n');
 let msg='';
@@ -544,7 +544,7 @@ async function push(){
   try{for(const d of days().slice(0,7)){
     const g=L[d],sig=JSON.stringify(g);let h=0;for(let i=0;i<sig.length;i++)h=h*31+sig.charCodeAt(i)|0;if(X.sent[d]===h)continue;
     const D=new Date(d*864e5),z=n=>String(n).padStart(2,'0'),o=n=>Math.round(n*10)/10;
-    const body={app:'seikei-tokkun',id:X.id,day:`${D.getFullYear()}-${z(D.getMonth()+1)}-${z(D.getDate())}`,cols:report(d).R.map(x=>x[1].join('\n')),
+    const body={app:'seikei-tokkun',id:X.id,day:`${D.getUTCFullYear()}-${z(D.getUTCMonth()+1)}-${z(D.getUTCDate())}`,cols:report(d).R.map(x=>x[1].join('\n')),
       items:[...Object.entries(g.c).map(([i,v])=>['カード',nm(i),o(v[0]),v[1],o(v[4]||0),v[2],v[3]?'印':'','','','']),...Object.entries(g.q).map(([i,v])=>['問題',nm(i),o(v[0]),v[1],'','','',v[2],v[3],Object.entries(v[4]).map(([k,n])=>`${k} ×${n}`).join('\n')])]};
     const a=await fetch(API,{method:'POST',body:JSON.stringify(body),keepalive:true});
     if((await a.json()).ok){X.sent[d]=h;X.at=Date.now();saveX();if(at==='rep')draw()}else break;
