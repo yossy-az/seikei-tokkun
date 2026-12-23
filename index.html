@@ -85,11 +85,17 @@ mark{background:linear-gradient(transparent 58%,light-dark(#ffd966,#8a6a10) 58%)
 .vs b{display:block;font-size:19px;font-weight:700;margin-bottom:3px}.vs span{display:block}
 .vs .me{border:2px solid var(--red);background:var(--tint)}.vs .me b{color:var(--ng)}
 .wy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;margin-bottom:12px}
-.hs+.wy{margin-top:18px}
+.card.g{padding-top:clamp(2px,1.4vh,14px)}.card.g h2.l{margin:4px 0 12px;font-size:25px;line-height:1.45}
+.ep{list-style:none;margin:0;padding:0}.ep li{position:relative;padding:0 0 12px 24px}
+.ep li::before{content:"";position:absolute;left:0;top:6px;width:12px;height:12px;border-radius:50%;background:var(--red)}
+.ep li:not(:last-child)::after{content:"";position:absolute;left:5px;top:20px;bottom:-4px;border-left:2px solid var(--line)}
+.ep b{display:block;font-size:15px;font-weight:700;line-height:1.5;color:var(--ng)}
+.card .ep p{font-size:18px;line-height:1.5}
+.card.g .hs{margin-top:auto}.card.g .hs svg{height:62px}
 .wy b{font-size:16px;font-weight:700;color:var(--bg);background:var(--red);border-radius:20px;padding:1px 11px;color:#fff}
 .card .wy p{font-size:19px;line-height:1.5}
 .nb{white-space:nowrap}
-@media(max-height:720px){.card .hs{margin-top:4px}.card .hs svg{height:80px}.hs+.wy{margin-top:8px}.card.k h2{font-size:29px;margin:0 0 4px}.card.k h2.l{font-size:21px;line-height:1.42;margin-bottom:8px}.card.k small{font-size:15px}.vs{margin-bottom:8px}.vs div{padding:5px 6px 6px;font-size:15px}.vs b{font-size:17px;margin:0}.wy{margin-bottom:8px}.card .wy p{font-size:16px}.lk{padding:7px 13px 9px;margin-top:0}.card .lk p{font-size:17px;line-height:1.5;margin:0}}
+@media(max-height:720px){.card .hs{margin-top:4px}.card .hs svg{height:80px}.card.g .hs svg{height:44px}.card.g .hs{font-size:14px}.card.g h2.l{font-size:21px;margin:2px 0 6px}.card .ep p{font-size:16px;line-height:1.42}.ep li{padding-bottom:6px}.ep b{font-size:13px}.card.k h2{font-size:29px;margin:0 0 4px}.card.k h2.l{font-size:21px;line-height:1.42;margin-bottom:8px}.card.k small{font-size:15px}.vs{margin-bottom:8px}.vs div{padding:5px 6px 6px;font-size:15px}.vs b{font-size:17px;margin:0}.wy{margin-bottom:8px}.card .wy p{font-size:16px}.lk{padding:7px 13px 9px;margin-top:0}.card .lk p{font-size:17px;line-height:1.5;margin:0}}
 .card p{font-size:19px}
 h2.q{font-size:23px;font-weight:500;line-height:1.55;margin:12px 0 18px}
 .opt{display:block;width:100%;text-align:left;padding:13px 15px;margin-bottom:9px;border:1px solid var(--line);border-radius:12px;font-size:19px;line-height:1.4;color:var(--ink)}
@@ -418,13 +424,25 @@ x3#違憲審査に控えめな立場#裁判官は、[[選挙で選ばれてい�
 x4#集団的自衛権#[[密接な国]]が攻撃されたとき、ともに反撃する#個別的 自衛権:自国への攻撃|集団的 自衛権:密接な国への攻撃|集団安全 保障:国連全体で制裁#仲間と守り合い、攻撃を思いとどまらせるため。#[[「集団安全保障」とは別もの]]。
 x5#自衛隊の海外活動#[[PKO協力法→テロ対策特別措置法→平和安全法制]]#1992年:湾岸戦争の後|2001年:同時多発テロの後|2015年:解釈変更の後#大きな出来事のたびに、法律ができた。#年号より、[[きっかけの出来事]]で並べる。
 x6#7条解散#不信任がない解散の根拠は、[[憲法7条]]#7条:内閣の判断で解散|69条:不信任の後の解散#天皇の国事行為を、内閣の助言で行う形をとる。#戦後の解散は、[[ほとんどが7条]]。`.split('\n').map(l=>{const x=l.split('#');return [x[0],x.slice(1)]}));
-// 流れの図の「なぜ」
+// 流れのエピソード: きっかけ / できごと / その後
 const GW=[
-['社会党の統一に対抗して、保守が[[ひとつにまとまった]]。','リクルート事件と消費税への反発。[[参議院で過半数割れ]]。','自民党の一部も賛成し、党が割れた。[[55年体制の終わり]]。'],
-['「自民党に代わる政権」で一致。[[政治改革]]を実現した。','自民党は政権に戻るため、[[首相の座をゆずった]]。','参議院で数が足りず、[[公明党の協力]]が必要だった。'],
-['国の借金を減らし、[[民間の力]]で経済を伸ばそうとした。','自民党のなかからも、[[反対が出た]]。','参議院は解散できない。だから、[[国民に聞いた]]。'],
-['野党が[[参議院]]で多数に。衆議院の3分の2で再可決した。','自民党への不満が、[[民主党への票]]になった。','当初は反対だった増税を決め、[[信頼を失った]]。'],
-['2012年に衆議院、2013年に参議院で勝ち、[[両院で多数]]に。','憲法は変えず、[[解釈を閣議決定]]で変えた。','コロナで見えた行政の遅れと、[[少子化]]への対応。','「政治とカネ」の問題で、支持が下がった。','参議院では過半数に届かず、[[ねじれ国会]]に。']
+[['左右に分かれていた社会党が、1955年に[[ひとつに統一]]。','「政権を取られる」と危機感をもった保守の2党が合同し、[[自由民主党]]をつくった。','社会党は政権に届かず、自民党の政権が[[38年間]]続いた。'],
+['値上がり確実な株が政治家らに配られていた、[[リクルート事件]]が発覚。','さらに1989年4月、[[消費税3%]]が始まり、暮らしの負担も増えた。','怒った有権者が参院選で社会党を選び、自民党は[[参議院の過半数]]を失った。'],
+['お金をめぐる事件が続き、「[[政治改革]]を」の声が高まった。','宮沢首相は改革を約束したが、実現できない。不信任案に[[自民党の一部も賛成]]した。','賛成した議員は党を出て、新党を結成。自民党は総選挙で負け、[[55年体制が終わった]]。']],
+[['自民党は第一党のままだったが、1党では[[過半数に届かない]]。','社会党や公明党など8党派が手を組み、日本新党の[[細川護熙]]を首相にした。','[[小選挙区比例代表並立制]]を決めたが、首相は自身のお金の問題で、8か月で退陣した。'],
+['8党派のなかで対立がおき、[[社会党が連立を離れた]]。','政権に戻りたい自民党が、長年のライバル社会党と組み、[[村山富市]]を首相にした。','社会党は「自衛隊は[[合憲]]」と方針を変え、支持者が離れていった。'],
+['1998年の参院選に敗れ、自民党は[[参議院で過半数割れ]]。','小渕内閣が自由党と、続いて[[公明党]]と連立を組んだ。','自民党と公明党の協力は、[[2025年]]まで続くことになる。']],
+[['不景気が長引き、[[国の借金]]もふくらんでいた。','「自民党をぶっ壊す」と訴えた[[小泉純一郎]]が、高い人気で首相になった。','「[[官から民へ]]」を合言葉に、民営化と規制緩和を進めた。'],
+['郵便局には、貯金と保険で[[巨額のお金]]が集まっていた。民営化が改革の「本丸」に。','衆議院はわずか5票差で可決。しかし参議院では、[[自民党からも反対]]が出て否決。','首相は「国民に聞いてみたい」と、[[衆議院を解散]]した。'],
+['首相は、反対した議員を党の候補から外し、対立候補の[[「刺客」]]を送った。','争点を[[郵政だけ]]にしぼった選挙が注目を集め、与党が大勝した。','参議院の反対派も賛成に回り、[[法案が成立]]。与党は衆議院で3分の2を得た。']],
+[['だれのものか分からない[[年金記録]]が、約5000万件も見つかった。','第1次安倍内閣は参院選で大敗し、[[民主党]]が参議院の第一党になった。','法案が参議院で止まり、安倍→福田→麻生と、[[首相が1年ごとに交代]]した。'],
+['前の年の[[リーマン・ショック]]で景気が悪化し、仕事を失う人が増えた。','民主党は「政権交代」を訴え、総選挙で[[308議席]]を得て大勝した。','子ども手当などを始めたが、鳩山首相は[[沖縄の基地問題]]で行きづまり、1年もたず退陣した。'],
+['菅直人首相が、選挙の前に[[消費税の引き上げ]]にふれ、参院選で敗れた。','2011年、[[東日本大震災]]と原発事故がおき、対応に追われた。','野田内閣が消費増税を決めると党が割れ、2012年の総選挙で[[57議席]]に激減した。']],
+[['2012年の総選挙で勝ち、自民党と公明党が[[政権に復帰]]した。','[[アベノミクス]]で円安と株高が進み、内閣の支持率も高かった。','2013年の参院選にも勝って[[ねじれが解消]]。安倍内閣は長期政権になった。'],
+['中国の海洋進出や北朝鮮のミサイルで、[[安全保障]]への不安が高まった。','「憲法上使えない」としてきた集団的自衛権を、[[閣議決定]]で使えると変えた。','2015年に[[平和安全法制]]が成立。国会の前では、大きな反対デモもおきた。'],
+['新型コロナで給付金の手続きが遅れ、[[行政のデジタル化]]の遅れが目立った。','菅義偉内閣が、2021年に[[デジタル庁]]をつくった。','次の岸田内閣は、少子化が進むなか、2023年に[[こども家庭庁]]をつくった。'],
+['自民党の派閥が、パーティー収入の一部を記録していなかった([[裏金問題]])。','岸田首相に代わった[[石破首相]]が、就任してすぐ衆議院を解散した。','与党は過半数を失い、予算や法案を通すのに[[野党の協力]]が必要になった。'],
+['2025年の参院選でも与党が敗れ、石破首相が退陣。[[高市早苗]]が女性初の首相に。','公明党が連立を離れ、代わりに[[日本維新の会]]と組んだ。','翌年の総選挙で大勝したが、参議院は少数のまま。衆議院の[[3分の2]]が力をもつ。']]
 ];
 const GKEY='自民党ができ|参院選に大敗|不信任案が可決|過半数割れ|細川内閣|社会党の村山|公明党|「小さな政府」|構造改革|参院が否決|衆院を解散|参院選で敗れ|政権交代|再びねじれ|消費増税|アベノミクス|ねじれ解消|集団的自衛権|安保法制|デジタル庁|こども家庭庁|維新';
 const mk=(s,k)=>s.replace(new RegExp(k,'g'),'<mark>$&</mark>');
@@ -444,7 +462,7 @@ function slide(x){
   if(x[0]==='l'&&x[1]===100)return `<div class="card"><small>衆参の意見が分かれたら?</small><h2 class="l"><mark>法律案だけ</mark>、3分の2が必要</h2>${tb('',[['法律案','<mark>出席議員の3分の2</mark>で再可決<br>(待つのは60日)'],['予算・条約','<mark>衆議院の議決が通る</mark>(30日)'],['首相の指名','<mark>衆議院の議決が通る</mark>(10日)'],['憲法改正','<mark>優越なし</mark>。両院それぞれで、総議員の3分の2']])}</div>`;
   if(x[0]==='l'&&x[1]===101)return `<div class="card"><small>選挙のしくみは2種類</small><h2 class="l">1人だけ選ぶか、票の割合で配るか</h2>${tb('',[['小選挙区','1区で1人。<mark>死票が多く、大きな政党に有利</mark>'],['比例代表','得票に応じて配る。<mark>死票が少なく、小さな政党も</mark>議席を得やすい'],['衆議院','小選挙区と比例代表の両方'],['参議院','都道府県などの選挙区と、比例代表の両方']])}</div>`;
   if(x[0]==='l'&&x[1]===102)return `<div class="card"><small>議席数の問題は、この順で考える</small><h2 class="l">何を決める? → 何人いる?</h2>${tb('',[['1. 決めるもの','法律案・予算・首相の指名・憲法改正・不信任のどれか'],['2. 参議院','与党が<mark>過半数</mark>なら、そのまま成立'],['3. 足りないとき','<mark>法律案なら衆議院の3分の2</mark>。予算と首相の指名は、衆議院の議決が通る']])}<p>次から、すぐに問題です。まちがえて大丈夫。</p></div>`;
-  if(x[0]==='g'){const c=GT[x[1]][1][x[2]];return `<div class="card"><small>${c[0]} ・ ${c[2]}</small><h2 class="l">${mk(c[1],GKEY)}</h2><div>${c[4]===0&&c[3]>0?'<span class="tag">ねじれ国会</span>':'&nbsp;'}</div><div class="hs">${house('衆議院の与党',c[3])}${house('参議院の与党',c[4])}</div><div class="wy"><b>なぜ?</b><p>${mm(GW[x[1]][x[2]])}</p></div></div>`}
+  if(x[0]==='g'){const c=GT[x[1]][1][x[2]];return `<div class="card g"><small>${c[0]} ・ ${c[2]}${c[4]===0&&c[3]>0?' <span class="tag">ねじれ国会</span>':''}</small><h2 class="l">${mk(c[1],GKEY)}</h2><ol class="ep">${GW[x[1]][x[2]].map((s,i)=>`<li><b>${['きっかけ','できごと','その後'][i]}</b><p>${mm(s)}</p></li>`).join('')}</ol><div class="hs">${house('衆議院の与党',c[3])}${house('参議院の与党',c[4])}</div></div>`}
   if(x[0]==='l')return x[1]===59?`<div class="card"><small>参議院が反対しても、法律にできる?</small><div class="fl"><div>衆議院<b class="y0">可決</b></div>→<div>参議院<b class="n0">否決</b></div>→<div>衆議院<b>もう一度</b></div></div><div class="mt"><i id="yb"></i><span style="left:${233/4.65}%">過半数</span><span style="left:${310/4.65}%">3分の2</span></div><input type="range" id="yes" min="0" max="465" value="${yes}" aria-label="賛成する人数"><p class="big" id="yr" aria-live="polite"></p><p>左右に動かして、成立する人数を探してください<br>(465人が出席したとき)</p></div>`
     :`<div class="card"><small>内閣をやめさせる力があるのは?</small><div class="fl" style="grid-template-columns:1fr 1fr;gap:12px;align-items:stretch"><div>衆議院<b>不信任決議</b><br>内閣は10日以内に<br><b class="n0">解散 か 総辞職</b></div><div>参議院<b>問責決議</b><br>法的な力はなく<br><b class="y0">やめなくてもよい</b></div></div>${look('参議院には<mark>解散がありません</mark>。だから、やめさせる力もない。')}</div>`;
   return card(x[1]);
