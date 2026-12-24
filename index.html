@@ -61,12 +61,14 @@ h1{font-size:21px}
 .cnt b{font-size:20px;font-weight:700}.cnt span{font-size:15px;color:var(--sub);white-space:nowrap}.cnt .s span{font-size:14px}
 .cnt .fg{margin:-9px 0 -9px auto;min-height:36px;padding:0 11px 5px;font-size:13px;color:var(--sub);position:relative}.fg::before{content:"";position:absolute;inset:3px 0 8px;border:1px solid var(--line);border-radius:20px}.fg[aria-pressed=true]{color:var(--ng);font-weight:700}.fg[aria-pressed=true]::before{border:2px solid var(--ng)}
 .tl{display:flex;gap:10px;align-items:center;background:#fff;color:#2a1116;border-radius:12px;padding:8px 12px;margin-top:8px;font-size:14px;line-height:1.5}.tl button{flex:none;font-weight:700;color:#8c1a2b;font-size:15px}
-.hm{grid-template-columns:auto 1fr}.hm .bk{border-color:#ffffff80;color:#fff;font-size:15px;line-height:1.35;padding:0 14px;font-weight:500}
-.kt{font-size:15px;color:var(--sub)}.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;flex:none;border-bottom:1px solid var(--line)}
-.tabs button{font-size:16px;color:var(--sub);border-bottom:4px solid transparent}.tabs button[aria-pressed=true]{border-color:var(--acc);color:var(--ink);font-weight:700}
+.nv.hm{grid-template-columns:1fr auto}.hm .bk{border-color:#ffffff80;color:#fff;font-size:17px;padding:0 20px;font-weight:500}
+.kt{font-size:15px;color:var(--sub)}.tabs{display:grid;grid-template-columns:repeat(6,auto);gap:0;flex:none;border-bottom:1px solid var(--line)}
+.tabs button{font-size:16px;white-space:nowrap;color:var(--sub);border-bottom:4px solid transparent}.tabs button[aria-pressed=true]{border-color:var(--acc);color:var(--ink);font-weight:700}
 .ix section{padding:14px 0 6px}.ix h2{font-size:19px}.ix p{font-size:15px;color:var(--sub);margin-bottom:8px}.ix .em{font-size:17px;padding-top:24px}
 .chs{display:flex;flex-wrap:wrap;gap:8px}.ch{border:1px solid var(--line);border-radius:12px;padding:6px 13px;font-size:17px;font-weight:500;text-align:left;line-height:1.35}.ch.fig{background:var(--tint);border-color:transparent;color:var(--ng)}
-.km .card{min-height:0;padding-bottom:4px}.km .card.g .hs{margin-top:8px}.rel{padding:12px 0 6px}.rel b{display:block;font-size:15px;color:var(--sub);margin-bottom:7px;font-weight:500}
+.km .card{min-height:0;padding-bottom:4px}.km .card.g .hs{margin-top:8px}.ix .so{padding-top:14px;margin:0}.ix>h2{font-size:19px;padding:22px 0 4px}.sr{display:block;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}
+.sr b{font-size:20px;margin-right:10px}button.sr b{color:var(--ng)}.sr small{font-size:15px;color:var(--sub);white-space:nowrap;display:inline-block}.sr span{display:grid;grid-template-columns:48px 1fr;font-size:17px;line-height:1.5;margin-top:3px}.sr i,.sr em{font-style:normal;font-weight:400}.sr i{color:var(--sub);font-size:16px;line-height:1.6}.sr mark{font-size:inherit}
+.rel{padding:12px 0 6px}.rel b{display:block;font-size:15px;color:var(--sub);margin-bottom:7px;font-weight:500}
 .hd2{display:flex;justify-content:space-between;align-items:center;flex:none}.hd2 b{font-size:21px;font-weight:700}.hd2 button{width:44px;font-size:26px;color:var(--sub)}
 .rp section{padding:10px 0;border-bottom:1px solid var(--line)}.rp h2{font-size:15px;color:var(--ng)}.rp ul{margin:2px 0 0;padding-left:1.1em}.rp li{font-size:17px;line-height:1.55}.rp p{font-size:16px;color:var(--sub)}.rp .nt{font-size:14px;margin-top:12px}.ms{font-size:15px;color:var(--ok);flex:none}
 .seg{display:flex;gap:4px;margin:5px 0 3px}.seg i{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.seg u{display:block;height:100%;background:var(--acl)}.seg .on u{background:var(--acc)}.dy .seg u{background:#e58e9a}.dy .seg .on u{background:var(--red)}
@@ -578,7 +580,7 @@ function slide(x){
     :`<div class="card"><small>内閣をやめさせる力があるのは?</small><div class="fl" style="grid-template-columns:1fr 1fr;gap:12px;align-items:stretch"><div>衆議院<b>不信任決議</b><br>内閣は10日以内に<br><b class="n0">解散 か 総辞職</b></div><div>参議院<b>問責決議</b><br>法的な力はなく<br><b class="y0">やめなくてもよい</b></div></div>${look('参議院には<mark>解散がありません</mark>。だから、やめさせる力もない。')}</div>`;
   return card(x[1]);
 }
-// ---- 要点ページ: 言葉を選ぶと、カード・関連する言葉・1問テストが見られる ----
+// ---- 用語集: 言葉を選ぶと、カード・関連する言葉・1問テストが見られる ----
 const REL=Object.fromEntries(`w1:w2 b2 a1
 w2:w1 b3 b2 g1-2
 w3:w5 c1 f4 x6
@@ -671,7 +673,53 @@ n3:f2 n1
 n4:z5 g4-2
 n5:n4 g4-2
 n6:k5`.split('\n').map(l=>{const x=l.split(':');return [x[0],x[1].split(' ')]}));
-let ix=null,ks=[],kret='home',kq=null; // 一覧のタブ / 見ているページの重なり / 戻り先 / 1問テスト
+// 付録: 戦後の総理。名前|就任|政党|年 出来事;…|開くカード
+const SR=`*占領と復興
+東久邇宮稔彦|1945年8月|皇族|1945 降伏文書に調印し、[[占領]]が始まる|
+幣原喜重郎|1945年10月|外交官出身|1945 [[五大改革]]の指令を受け、女性が選挙権を得る;1946 新しい憲法の案を発表|o1
+吉田茂 (1回目)|1946年5月|自由党|1946 [[日本国憲法]]を公布。翌年に施行|o2
+片山哲|1947年5月|社会党|1947 [[社会党から初]]の首相。新憲法で最初の内閣|
+芦田均|1948年3月|民主党|1948 昭和電工事件(汚職)で総辞職|
+吉田茂 (2回目〜)|1948年10月|自由党など|1949 [[ドッジ・ライン]];1950 [[警察予備隊]]をつくる;1951 [[サンフランシスコ平和条約]]と日米安保条約;1954 自衛隊が発足|yoshida
+鳩山一郎|1954年12月|民主党→自民党|1955 自民党ができ、[[55年体制]]へ;1956 [[日ソ共同宣言]]、国連加盟|hato1
+*自民党の長期政権
+石橋湛山|1956年12月|自民党|1957 病気のため、約2か月で退陣|
+岸信介|1957年2月|自民党|1960 [[日米安保条約を改定]]。安保闘争のなかで退陣|kishi
+池田勇人|1960年7月|自民党|1960 [[国民所得倍増計画]];1964 OECD加盟、東京オリンピック|ikeda
+佐藤栄作|1964年11月|自民党|1965 [[日韓基本条約]];1967 公害対策基本法、[[非核三原則]]を表明;1972 [[沖縄の本土復帰]]|sato
+田中角栄|1972年7月|自民党|1972 日本列島改造論、[[日中共同声明]];1973 第1次[[石油危機]];1974 お金の問題で退陣|tanaka
+三木武夫|1974年12月|自民党|1976 [[ロッキード事件]]で、田中前首相が逮捕される;1976 ただ一つの[[任期満了]]による総選挙|
+福田赳夫|1976年12月|自民党|1978 [[日中平和友好条約]]、最初の日米ガイドライン|fukuda1
+大平正芳|1978年12月|自民党|1979 第2次石油危機、東京サミット;1980 初の衆参同日選挙の途中で死去|
+鈴木善幸|1980年7月|自民党|1981 第二次臨時行政調査会で、[[行政改革]]を始める;1982 参議院に比例代表を取り入れる|
+中曽根康弘|1982年11月|自民党|1985 電電公社と専売公社を民営化。男女雇用機会均等法、[[プラザ合意]];1987 [[国鉄を民営化]]|nakasone
+竹下登|1987年11月|自民党|1988 [[リクルート事件]]が発覚;1989 [[消費税3%]]を導入|takeshita
+宇野宗佑|1989年6月|自民党|1989 [[参院選で大敗]]し、約2か月で退陣|g0-1
+海部俊樹|1989年8月|自民党|1991 [[湾岸戦争]]に資金を協力。終戦後、自衛隊の掃海艇を派遣|
+宮沢喜一|1991年11月|自民党|1992 [[PKO協力法]];1993 [[不信任案が可決]]。総選挙で政権を失う|miyazawa
+*連立の時代
+細川護熙|1993年8月|日本新党|1993 [[非自民の連立政権]];1994 政治改革関連法([[小選挙区比例代表並立制]])|hosokawa
+羽田孜|1994年4月|新生党|1994 社会党が離れて少数与党に。約2か月で退陣|
+村山富市|1994年6月|社会党|1994 [[自社さ連立]];1995 阪神・淡路大震災、戦後50年の村山談話|murayama
+橋本龍太郎|1996年1月|自民党|1997 [[消費税5%]]、財政構造改革法、京都議定書|
+小渕恵三|1998年7月|自民党|1999 [[国旗・国歌法]]、情報公開法。[[公明党]]が連立に加わる|g1-2
+森喜朗|2000年4月|自民党|2000 九州・沖縄サミット;2001 [[中央省庁の再編]]|
+小泉純一郎|2001年4月|自民党|2001 テロ対策特別措置法;2002 初の[[日朝首脳会談]];2003 有事関連3法;2005 郵政解散、[[郵政民営化法]]|koizumi
+*ねじれと政権交代
+安倍晋三 (1回目)|2006年9月|自民党|2006 [[教育基本法]]を改正;2007 国民投票法。参院選で敗れ、[[ねじれ国会]]に|d2
+福田康夫|2007年9月|自民党|2008 参議院が、首相への[[問責決議]]を可決。洞爺湖サミット|f3
+麻生太郎|2008年9月|自民党|2008 [[リーマン・ショック]]後の景気対策;2009 裁判員制度が始まる。総選挙で大敗|n2
+鳩山由紀夫|2009年9月|民主党|2009 [[政権交代]];2010 子ども手当、高校の授業料無償化。沖縄の基地問題で退陣|hato2
+菅直人|2010年6月|民主党|2010 参院選で敗れ、再びねじれ国会に;2011 [[東日本大震災]]と原発事故|g3-2
+野田佳彦|2011年9月|民主党|2012 [[社会保障と税の一体改革]]。総選挙で大敗|noda
+*いまの政治
+安倍晋三 (2回目〜)|2012年12月|自民党|2013 [[アベノミクス]]、特定秘密保護法;2014 [[消費税8%]]、集団的自衛権を容認;2015 [[平和安全法制]];2019 消費税10%|abe
+菅義偉|2020年9月|自民党|2020 2050年[[カーボンニュートラル]]を宣言;2021 [[デジタル庁]]が発足。東京オリンピック|g4-2
+岸田文雄|2021年10月|自民党|2022 安保関連3文書に「反撃能力」を明記;2023 [[こども家庭庁]]が発足。G7広島サミット|g4-2
+石破茂|2024年10月|自民党|2024 総選挙で、[[与党が過半数割れ]];2025 参院選でも過半数割れ|g4-3
+高市早苗|2025年10月|自民党|2025 [[女性で初]]の首相。日本維新の会と連立;2026 総選挙で自民党が316議席。衆議院の定数を減らす法律が成立|g4-4`.split('\n').map(l=>l[0]==='*'?l.slice(1):l.split('|'));
+const sori=()=>`<p class="so">戦後の総理を、就任した順に並べました。赤い名前を押すと、くわしいカードが開きます。</p>`+SR.map(x=>typeof x==='string'?`<h2>${x}</h2>`:`<${x[4]?`button data-k="${x[4]}"`:'div'} class="sr"><b>${x[0]}${x[4]?' ›':''}</b><small>${x[1]}〜 ・ ${x[2]}</small>${x[3].split(';').map(e=>`<span><i>${e.slice(0,4)}</i><em>${mm(e.slice(5))}</em></span>`).join('')}</${x[4]?'button':'div'}>`).join('');
+let iy=0,ix=null,ks=[],kret='home',kq=null; // 一覧のタブ / 見ているページの重なり / 戻り先 / 1問テスト
 const slot=i=>by[i]?['c',i]:i[0]==='g'?['g',...i.slice(1).split('-').map(Number)]:['l',+i.slice(1)];
 const GN=[['1955年 長期政権の始まり','1989年 参院選の大敗','1993年 長期政権の終わり'],['1993年 細川内閣','1994年 自社さ連立','1999年 自公の連立'],['2001年 小泉内閣','2005年 郵政法案の否決','2005年 郵政選挙'],['2007年 ねじれ国会','2009年 政権交代','2010年 再びねじれ'],['2013年 ねじれ解消','2014年 安保法制へ','2021年 新しい2つの庁','2024年 与党の過半数割れ','2026年 高市内閣']];
 const kn=i=>i[0]==='g'&&!by[i]?GN[i[1]][i[3]]:nm(i);
@@ -683,14 +731,15 @@ function idx(){
   if(ix==null)ix=weak().length||marked().length?0:SET[Math.min(P.n,SET.length-1)][0];
   const sec=(h,s,a)=>`<section><h2>${h}</h2>${s?`<p>${s}</p>`:''}<div class="chs">${a.map(chip).join('')}</div></section>`;
   let b;
-  if(ix===0){const w=weak(),m=marked();b=(w.length?sec('まちがえた言葉','まちがえた回数の多い順。日を分けて正解を重ねると消えます',w):'')+(m.length?sec('わかりにくいと印を付けた所','',m):'')||'<p class="em">まちがえた言葉や、「わかりにくい」と印を付けた所が、ここに集まります。</p>'}
+  if(ix===5)b=sori();
+  else if(ix===0){const w=weak(),m=marked();b=(w.length?sec('まちがえた言葉','まちがえた回数の多い順。日を分けて正解を重ねると消えます',w):'')+(m.length?sec('わかりにくいと印を付けた所','',m):'')||'<p class="em">まちがえた言葉や、「わかりにくい」と印を付けた所が、ここに集まります。</p>'}
   else b=SET.map((s,i)=>[s,i]).filter(x=>x[0][0]===ix&&x[0][5]).map(([s,i])=>sec(s[1],TH[i],[...(s[4]?['l'+s[4]]:[]),...s[3].map(n=>`g${s[2]}-${n}`),...s[5].split(' ')])).join('');
-  return `<div class="hd2"><b>要点</b><button data-a="home" aria-label="閉じる">×</button></div><div class="tabs">${['見直し','1日目','2日目','3日目','4日目'].map((n,i)=>`<button data-i="${i}" aria-pressed="${ix===i}">${n}</button>`).join('')}</div><div class="mid ix">${b}</div>`;
+  return `<div class="hd2"><b>用語集</b><button data-a="home" aria-label="閉じる">×</button></div><div class="tabs">${['見直し','1日目','2日目','3日目','4日目','総理'].map((n,i)=>`<button data-i="${i}" aria-pressed="${ix===i}">${n}</button>`).join('')}</div><div class="mid ix">${b}</div>`;
 }
 function kw(){
   const i=ks[ks.length-1],w=by[i],R=REL[i]||[],n=setOf(i),m=S[i]&&S[i].m;
-  const hd=`<div class="hd2"><span class="kt">${w?SET[n][1]:'要点'}${m?` ・ まちがえた ${m}回`:''}</span><button data-a="home" aria-label="閉じる">×</button></div>`;
-  if(kq){const d=kq.p!=null;return hd+`<div class="mid">${qbody(kq,i)}</div>${d?'<button class="go" data-a="kend">要点に戻る</button>':''}`}
+  const hd=`<div class="hd2"><span class="kt">${w?SET[n][1]:'用語集'}${m?` ・ まちがえた ${m}回`:''}</span><button data-a="home" aria-label="閉じる">×</button></div>`;
+  if(kq){const d=kq.p!=null;return hd+`<div class="mid">${qbody(kq,i)}</div>${d?'<button class="go" data-a="kend">用語集に戻る</button>':''}`}
   return hd+`<div class="mid km">${slide(slot(i))}${R.length?`<div class="rel"><b>関連する言葉</b><div class="chs">${R.map(chip).join('')}</div></div>`:''}</div><div class="nv"><button class="bk" data-a="kback">戻る</button>${w?'<button class="go" data-a="ktest">この言葉のテスト</button>':'<button class="go" data-a="kidx">一覧を見る</button>'}</div>`;
 }
 function kanswer(j){
@@ -783,7 +832,7 @@ function home(){
   <svg id="hemi" viewBox="0 0 520 262" role="img" aria-label="完璧な問題 ${win} / ${N}">${p.map((c,i)=>`<circle cx="${c[1].toFixed(1)}" cy="${c[2].toFixed(1)}" r="12" fill="${i<win?'#f5c542':'#5a0c19'}"/>`).join('')}<text x="260" y="222" text-anchor="middle" fill="#fff" font-size="52" font-weight="700" font-family="inherit">${win}</text><text x="260" y="248" text-anchor="middle" fill="#fff" font-size="19" font-family="inherit">完璧 / ${N}</text></svg>
   ${[1,2,3,4].map(d=>{const L=SET.map((s,i)=>[s,i]).filter(x=>x[0][0]===d),ok=L.every(x=>x[1]<P.n);return `<div class="dy ${P.n<SET.length&&SET[cur][0]===d?'now':''}"><p>${d}日目${d===4?' 補強':''}<span>${ok?'✓ 完了':`${L.filter(x=>x[1]<P.n).length}/${L.length} 完了`}</span></p>${P.n<SET.length&&SET[cur][0]===d?today(cur).html:''}<div>${L.map(([s,i])=>i<P.n?`<button class="d" data-r="${i}">✓ ${s[1]}</button>`:`<span class="${i===P.n?'n':''}">${s[1]}</span>`).join('')}</div></div>`}).join('')}
   ${auto()&&!X.told?'<div class="tl"><p>つまずいた所を直すため、学習の記録が自動で届くようになりました。「記録を見る」で中身の確認と、オフにすることができます。</p><button data-a="told">わかった</button></div>':''}
-  <div class="nv hm"><button class="bk" data-a="idx">要点を<br>見る</button><button class="go" data-a="go">${rest?`${SET[P.n][0]}日目に進む`:g.go}<small>${rest?'今日の分は完了。続きは明日がおすすめ':g.sub}</small></button></div>
+  <div class="nv hm"><button class="go" data-a="go">${rest?`${SET[P.n][0]}日目に進む`:g.go}<small>${rest?'今日の分は完了。続きは明日がおすすめ':g.sub}</small></button><button class="bk" data-a="idx">用語集</button></div>
   <p class="c" style="height:30px;margin-bottom:-6px">${bad?'<b>記録を保存できていません。Safariの設定を確認してください</b>':ask?'記録をすべて消しますか? <button class="lnk" data-a="wipe"><b>消す</b></button> <button class="lnk" data-a="no">やめる</button>':P.n||P.ses?'<button class="lnk" data-a="rep">記録を見る</button> <button class="lnk" data-a="ask">最初からやり直す</button>':''}</p>`;
 }
 // えらんだ誤答が、本当は何だったのか
@@ -809,7 +858,7 @@ function ses(){
   const s=P.ses,T=s.mode==='t',c=s.cur;
   const bar=`<div class="bar">${['覚える','テスト','✕ 直し','完璧'].map((n,i)=>`<span class="${i===s.ph?'now':i<s.ph?'on':''}">${n}</span>`).join('')}<button data-a="home" aria-label="中断する">×</button></div>`;
   if(!T)return bar+theme(s)+`<div class="mid">${slide(s.sl[s.i])}</div><div class="nv"><button class="bk" data-a="prev" ${s.i?'':'disabled'}>戻る</button><button class="go" data-a="next">${s.i<s.sl.length-1?'次へ':'テストする'}</button></div>`;
-  return bar+theme(s)+`<div class="mid">${qbody(c,s.q[s.k])}</div>${c.p!=null?'<div class="nv"><button class="bk" data-k="'+s.q[s.k]+'">要点</button><button class="go" data-a="next">次へ</button></div>':''}`;
+  return bar+theme(s)+`<div class="mid">${qbody(c,s.q[s.k])}</div>${c.p!=null?'<div class="nv"><button class="bk" data-k="'+s.q[s.k]+'">用語集</button><button class="go" data-a="next">次へ</button></div>':''}`;
 }
 function qbody(c,id){
   const d=c.p!=null,ok=d&&c.o[c.p]===c.a;
@@ -824,10 +873,10 @@ document.addEventListener('input',e=>{if(e.target.id==='yes'){yes=+e.target.valu
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if((d.o||d.r||d.k||/^(go|next|home|prev|k\w+)$/.test(d.a))&&performance.now()-drawn<GAP)return;
-  if(d.k){if(at!=='kw'){kret=at;ks=[]}kq=null;ks=ks.filter(x=>x!==d.k);ks.push(d.k);at='kw';draw()}
+  if(d.k){if(at!=='kw'){kret=at;ks=[];if(at==='idx')iy=document.querySelector('.mid').scrollTop}kq=null;ks=ks.filter(x=>x!==d.k);ks.push(d.k);at='kw';draw()}
   else if(d.i){ix=+d.i;draw()}
   else if(d.a==='idx'||d.a==='kidx'){if(d.a==='idx')ix=null;kq=null;at='idx';draw()}
-  else if(d.a==='kback'){ks.pop();if(!ks.length)at=kret;draw()}
+  else if(d.a==='kback'){ks.pop();if(!ks.length)at=kret;draw();if(at==='idx')document.querySelector('.mid').scrollTop=iy}
   else if(d.a==='ktest'){kq=mkq(ks[ks.length-1]);draw()}
   else if(d.a==='kend'){kq=null;draw()}
   else if(d.o&&at==='kw')kanswer(+d.o);
