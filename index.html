@@ -942,18 +942,18 @@ function watch(){const k=where();if(now&&now.k===k)return;flush();now=k?{k,t:Dat
 function stopAt(){const k=where();if(!k)return;const x=lg().x;if(x[x.length-1]!==k)x.push(k);saveL()}
 const LN={59:'59条の図',69:'69条の図',100:'衆議院の優越の表',101:'選挙のしくみの表',102:'議席数の考え方',103:'安全保障の年表',104:'占領期の年表',105:'金融緩和のしくみ',106:'年齢の表',107:'組合せ問題の解き方',108:'資料問題の読み方'};
 function nm(i){if(by[i])return CARD[i]?term(i):i;if(i[0]==='g'){const[a,b]=i.slice(1).split('-');const c=GT[a][1][b];return `${c[0]} ${c[1]}`}return LN[i.slice(1)]||i}
-const days=()=>Object.keys(L).map(Number).filter(d=>L[d].s>5).sort((a,b)=>b-a);
+const days=()=>Object.keys(L).map(Number).filter(d=>L[d].s>5||Object.values(L[d].c).some(v=>v[3])).sort((a,b)=>b-a);
 function report(d=days()[0]){
   if(d==null)return null;
   const g=L[d],D=new Date(d*864e5),C=Object.entries(g.c),Q=Object.entries(g.q);
   const med=a=>{a=[...a].sort((x,y)=>x-y);return a[a.length>>1]||0};
   // 同じ種類のカードどうしで比べ、とくに長く見ていたもの
-  const kind=i=>i[0]==='g'&&/\d/.test(i[1])?'g':i[0]==='l'&&/\d/.test(i[1])?'l':'c',M={};for(const k of['g','l','c'])M[k]=med(C.filter(x=>kind(x[0])===k).map(x=>x[1][4]||0));
+  const kind=i=>i[0]==='g'&&/\d/.test(i[1])?'g':i[0]==='l'&&/\d/.test(i[1])?'l':'c',M={};for(const k of['g','l','c'])M[k]=med(C.filter(x=>x[1][0]&&kind(x[0])===k).map(x=>x[1][4]||0));
   const slow=C.map(([i,v])=>[i,v[4]||0,v]).filter(x=>x[1]>=12&&x[1]>=1.7*M[kind(x[0])]).sort((a,b)=>b[1]-a[1]).slice(0,5);
   const mq=med(Q.map(x=>x[1][0]/Math.max(1,x[1][1])));
   const sec=n=>Math.round(n)+'秒',R=[];
   const done=SET.filter((s,i)=>i<P.n).length;
-  R.push(['進み',[`${done}/${SET.length}テーマ完了、学習 ${Math.max(1,Math.round(g.s/60))}分`]]);
+  R.push(['進み',[`${done}/${SET.length}テーマ完了、学習 ${g.s>5?Math.max(1,Math.round(g.s/60)):0}分`]]);
   R.push(['付箋を付けたカード',C.filter(x=>x[1][3]).map(x=>nm(x[0]))]);
   R.push(['長く止まったカード',slow.map(x=>`${nm(x[0])}(${sec(x[1])})`)]);
   R.push(['読み返したカード',C.filter(x=>x[1][2]).sort((a,b)=>b[1][2]-a[1][2]).slice(0,5).map(x=>`${nm(x[0])}(${x[1][2]}回)`)]);
@@ -1071,7 +1071,7 @@ document.addEventListener('click',e=>{
   else if(d.a==='go'){if(auto()&&!X.told){X.told=1;saveX()}open(plan())}
   else if(d.a==='next')next();
   else if(d.a==='prev'){if(P.ses.i>0){P.ses.i--;ent('c:'+cid(P.ses.sl[P.ses.i]))[2]++}save();draw()}
-  else if(d.a==='mark'){const i=curk(),on=!F.includes(i),g=ent('c:'+i);F=on?[...F,i]:F.filter(x=>x!==i);if(at==='ses'||g[3])g[3]=on?1:0;saveL();saveF();draw()}
+  else if(d.a==='mark'){const i=curk(),on=!F.includes(i),c=lg().c;F=on?[...F,i]:F.filter(x=>x!==i);if(on)ent('c:'+i)[3]=1;else if(c[i]){c[i][3]=0;if(!c[i][0]&&!c[i][1])delete c[i]}saveL();saveF();draw()}
   else if(d.a==='fs'){fl=marked();fi=0;at='fs';draw()}
   else if(d.a==='fnext'||d.a==='fprev'){fi+=d.a==='fnext'?1:-1;draw()}
   else if(d.a==='rep'){msg='';at='rep';draw();push()}
@@ -1088,6 +1088,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&at==='hom
 addEventListener('pagehide',()=>{flush();save()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAt();flush();now=null;save();push()}else{watch();push()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&at==='home')draw()});
+// 前の版で用語集から付けた付箋も、一度だけ記録に入れる
+F.forEach(i=>{if(!Object.values(L).some(g=>g.c[i]&&g.c[i][3]))ent('c:'+i)[3]=1});saveL();
 draw();push();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
