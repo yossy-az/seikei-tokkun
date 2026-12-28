@@ -376,9 +376,9 @@ m14:['アとイが逆です。ねじれは参議院の過半数割れです。',
 };
 const SET=[
 [1,'基本のことば',0,[],0,'w1 w2 w3 w4 w5'],
-[1,'55年体制 前半',0,[0],0,'a1 yoshida hato1 kishi ikeda sato tanaka'],
+[1,'55年体制 前半',0,[0],0,'a1 yoshida hato1 kishi ikeda sato tanaka',0,109],
 [1,'55年体制 後半',0,[1,2],0,'fukuda1 nakasone a3 takeshita miyazawa a2'],
-[1,'連立の時代',1,[0,1,2],0,'hosokawa b1 b2 murayama b3 b4'],
+[1,'連立の時代',1,[0,1,2],0,'hosokawa b1 b2 murayama b3 b4',0,110],
 [2,'小泉改革',2,[0,1,2],0,'c2 koizumi c1 c3'],
 [2,'ねじれと政権交代',3,[0,1,2],0,'d1 d2 d3 hato2 d4 noda'],
 [2,'安倍〜現在',4,[0,1,2,3,4],0,'abe e1 e3 e2 e4 e6'],
@@ -403,12 +403,21 @@ const day=(d=new Date())=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let S=load('seikei-v1')||{},P=load('seikei-p2');
 if(!P){P=load('seikei-p1')||{n:0,ses:null,rv:0,fin:0};if(P.ses&&P.ses.set>5)P.ses=null;P.n=[0,1,2,3,4,5,6,6,7,8,8,8][P.n]||0} // 前の版の進みを引きつぐ
+if(!P.ord){
+  const n=P.n,mid=[P.ses,P.hold].some(s=>s&&s.set===n)?1:0,A=[0,1,2,3,4,7,8,9,10,5,6,11,12,13,14,15,16,17,18],done=A.map((_,i)=>i).slice(0,n+mid);
+  P.ord=[...done,...A.filter(i=>!done.includes(i))];
+}
+{const a=P.ord.map(i=>SET[i]),b=P.ord.map(i=>TH[i]);a.forEach((s,i)=>{SET[i]=s;TH[i]=b[i];s[0]=i<4?1:i<8?2:i<13?3:4})}
 if(P.ses&&P.ses.sl.some(x=>x[0]==='r')){const s=P.ses,k=s.sl.slice(0,s.i).filter(x=>x[0]!=='r').length;s.sl=s.sl.filter(x=>x[0]!=='r');s.i=Math.min(k,s.sl.length-1)}
 let bad=false; // 保存に失敗しているか
 const save=()=>{try{localStorage.setItem('seikei-v1',JSON.stringify(S));localStorage.setItem('seikei-p2',JSON.stringify(P));bad=false}catch(e){bad=true}};
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let at='home',ask=false,yes=280;
 const due=()=>IDS.filter(i=>S[i]&&S[i].d<=day());
+const pick=()=>{const D=due(),a=D.filter(i=>by[i].pm).sort((x,y)=>(S[x].b>0)-(S[y].b>0)||S[y].m-S[x].m||S[x].d-S[y].d).slice(0,5);return [...D.filter(i=>!by[i].pm),...a].slice(0,30)};
+// 比較カード: [番号, 比べる首相]。学んだ人には、次の復習の前に一度だけ見せる
+const CMP=[[109,['yoshida','hato1','kishi','sato','tanaka']],[110,['miyazawa','hosokawa','murayama']]];
+const seen=k=>{P.cmp=[...new Set([...(P.cmp||[]),k])]};
 
 // 完了したセットのやり直し(rep)は別に持ち、本編の途中(hold)を消さない
 if(P.ses&&P.ses.set>=0&&P.ses.set<P.n)P.ses.rep=1;
@@ -427,17 +436,17 @@ const pos=s=>s.mode==='t'?`${s.ph===2?'✕直しのテスト':'テスト'} ${s.k
 // 次にやること: 前日までの復習 → 次のセット → 毎日の復習
 function plan(){
   if(P.ses)return{go:P.ses.name,sub:`つづきから ・ ${pos(P.ses)}`};
-  const D=due();
-  if(P.rv!==day()&&D.length&&P.n>0)return{go:'復習する',sub:`${Math.min(D.length,30)}問。まずは前回の確認`,rev:1};
+  const D=pick();
+  if(P.rv!==day()&&D.length&&P.n>0)return{go:'復習する',sub:`${D.length}問。まずは前回の確認`,rev:1};
   if(P.n<SET.length)return{go:SET[P.n][1],sub:P.n?'次のテーマを始める':'はじめる',set:P.n};
-  return{go:'今日の復習',sub:D.length?`${Math.min(D.length,30)}問`:'おまかせ10問',rev:1};
+  return{go:'今日の復習',sub:D.length?`${D.length}問`:'おまかせ10問',rev:1};
 }
 function open(p){
   if(!P.ses){
-    if(p.rev){const D=due();P.ses={set:-1,name:'復習',ph:1,sl:[],i:0,ids:D.length?shuf(D).slice(0,30):shuf(IDS.filter(i=>S[i])).slice(0,10)}}
+    if(p.rev){const D=pick(),C=CMP.filter(c=>c[1].every(i=>S[i])&&!(P.cmp||[]).includes(c[0])).map(c=>c[0]);C.forEach(seen);P.ses={set:-1,name:'復習',ph:C.length?0:1,sl:C.map(k=>['l',k]),i:0,ids:D.length?shuf(D):shuf(IDS.filter(i=>S[i])).slice(0,10)}}
     else{
       const s=SET[p.set],ids=s[5]?s[5].split(' '):shuf(IDS.filter(i=>S[i])).sort((a,b)=>((S[b]||{}).m||0)-((S[a]||{}).m||0)).slice(0,12);
-      P.ses={set:p.set,name:s[1],ph:s[5]&&(s[4]||!s[6])?0:1,i:0,ids,sl:s[5]?[...(s[4]===100?[['l',59]]:[]),...(s[4]?[['l',s[4]]]:[]),...s[3].map(i=>['g',s[2],i]),...(s[6]?[]:ids.map(i=>['c',i]))]:[]};
+      P.ses={set:p.set,name:s[1],ph:s[5]&&(s[4]||!s[6])?0:1,i:0,ids,sl:s[5]?[...(s[4]===100?[['l',59]]:[]),...(s[4]?[['l',s[4]]]:[]),...s[3].map(i=>['g',s[2],i]),...(s[6]?[]:ids.map(i=>['c',i])),...(s[7]?[['l',s[7]]]:[])]:[]};if(s[7])seen(s[7]);
     }
     Object.assign(P.ses,{k:0,miss:[],first:-1,cur:null,tot:P.ses.ids.length});
     if(P.ses.ph===1)test();
@@ -449,7 +458,7 @@ function make(){const s=P.ses;s.cur=mkq(s.q[s.k])}
 function mkq(id){
   const it=by[id];
   if(it.q){const q=it.q;return {t:q[2],h:q[8],e:q[3],a:q[4],o:shuf(q.slice(4,8)),p:null}}
-  const p=it.pm,k=PM.indexOf(p),near=shuf(PM.filter((x,j)=>x!==p&&Math.abs(j-k)<6)).slice(0,3),rev=Math.random()<.4,c=rev?3:1;
+  const p=it.pm,k=PM.indexOf(p),kn=x=>S[x[0]]||P.ses&&P.ses.ids.includes(x[0])||(P.cmp||[]).includes(110)&&/^(hashimoto|obuchi)$/.test(x[0])?0:1,near=shuf(PM.filter((x,j)=>x!==p&&Math.abs(j-k)<6)).sort((x,y)=>kn(x)-kn(y)).slice(0,3),rev=Math.random()<.4,c=rev?3:1;
   return {t:rev?`${p[1]}内閣のときの出来事は?`:`${p[3]}首相は?`,e:rev?p[5]:`${p[2]}の内閣。${p[5]}`,a:p[c],o:shuf([p,...near].map(x=>x[c])),p:null};
 }
 function answer(j){
@@ -467,7 +476,7 @@ function next(){
   }else if(s.k<s.q.length-1){s.k++;make()}
   else{
     if(s.first<0){s.first=s.tot-s.miss.length;s.wr=[...s.miss]}
-    if(s.miss.length){s.ph=2;s.mode='l';s.ids=[...s.miss];s.sl=s.ids.map(i=>['c',i]);s.i=0}
+    if(s.miss.length){s.ph=2;s.mode='l';s.ids=[...s.miss];s.sl=[...CMP.filter(c=>c[1].some(i=>s.ids.includes(i))&&c[1].every(i=>S[i]||s.ids.includes(i))).map(c=>['l',c[0]]),...s.ids.map(i=>['c',i])];s.i=0}
     else{ // 完璧
       if(s.set<0)P.rv=day();
       else if(s.set===P.n){P.n++;P.fin=day()}
@@ -628,6 +637,8 @@ function slide(x){
     103:['出来事のたびに、しくみが変わった','きっかけとセットで覚える',[['1950年','<mark>朝鮮戦争</mark> → 警察予備隊。のちの自衛隊'],['1991年','<mark>湾岸戦争</mark> → PKO協力法で海外へ'],['2001年','<mark>同時多発テロ</mark> → テロ特措法。続いて有事法制'],['2013年〜','<mark>近隣国との緊張</mark> → 国家安全保障会議、平和安全法制']]],
     104:['占領の目的は、非軍事化と民主化','敗戦から独立まで',[['1945年','GHQが<mark>五大改革</mark>を指令'],['1946年','<mark>日本国憲法</mark>を公布'],['1949年','<mark>ドッジ・ライン</mark>とシャウプ勧告で、経済を立て直す'],['1951年','サンフランシスコ平和条約に調印。翌年<mark>独立</mark>']]],
     105:['日銀が国債を買うと、どうなる?','金融緩和のしくみ',[['1. 日銀','銀行から<mark>国債を買い</mark>、代金を払う'],['2. 銀行','貸せるお金が増え、<mark>金利が下がる</mark>'],['3. 会社や家','借りて使うので、<mark>景気がよくなる</mark>'],['4. 円','金利の低い円が売られ、<mark>円安</mark>になりやすい']]],
+    109:['外交は、相手の国で見分ける','まちがえやすい5人を比べる',[['吉田茂<br>1951年','<mark>アメリカ</mark>。平和条約と日米安保条約'],['鳩山一郎<br>1956年','<mark>ソ連</mark>。日ソ共同宣言で、国連に加盟'],['岸信介<br>1960年','<mark>安保の改定</mark>。反対運動のなかで退陣'],['佐藤栄作<br>1972年','<mark>沖縄</mark>の本土復帰。非核三原則'],['田中角栄<br>1972年','<mark>中国</mark>。日中共同声明']]],
+    110:['90年代は、組んだ相手で見る','まちがえやすい5人を比べる',[['宮沢喜一<br>1991年〜','<mark>長期政権の最後</mark>。不信任案が可決'],['細川護熙<br>1993年〜','<mark>自民党ぬき</mark>の8党派。選挙制度を変えた'],['村山富市<br>1994年〜','<mark>社会党の首相</mark>。自民党、さきがけと組む'],['橋本龍太郎<br>1996年〜','<mark>自民党の首相に戻る</mark>。消費税を5%に'],['小渕恵三<br>1998年〜','<mark>公明党</mark>と組む。国旗・国歌法']]],
     107:['組合せ問題は、1つずつ消す','前回の本番では、34問のうち21問が組合せ',[['1. 選ぶ','<mark>自信のある方から</mark>決めて、合わない選択肢を消す'],['2. 比べる','残った2つの、<mark>ちがう所だけ</mark>を考える'],['正誤','<mark>主語と数字</mark>の入れ替えを疑う'],['並べ替え','<mark>最初か最後</mark>を1つ決めると、半分に減る']]],
     108:['資料は、数字より先に題を読む','表と会話文の読み方',[['1. 題','何の数字か。<mark>人数か、割合か</mark>'],['2. 差','<mark>いちばん差が大きい所</mark>を見つける'],['3. 会話','その人が<mark>何を大事にしているか</mark>をつかむ'],['4. 消す','資料に<mark>書いていないこと</mark>を言う選択肢を消す']]],
     106:['18歳で変わったもの、20歳のままのもの','年齢の線を整理する',[['18歳','<mark>選挙、国民投票、裁判員、契約</mark>'],['20歳','<mark>酒、たばこ、馬券</mark>'],['25歳','衆議院議員に立候補'],['30歳','参議院議員、知事に立候補']]]};
@@ -645,22 +656,22 @@ w3:w5 c1 f4 x6
 w4:w3 d2 e3
 w5:f4 f3 w3 miyazawa
 a1:a2 w1 g0-0
-yoshida:z1 kishi z2
-hato1:hato2 yoshida
-kishi:yoshida ikeda z2
+yoshida:l109 z1 kishi z2
+hato1:l109 hato2 yoshida
+kishi:l109 yoshida ikeda z2
 ikeda:kishi sato
-sato:z6 tanaka
-tanaka:fukuda1 sato
+sato:l109 z6 tanaka
+tanaka:l109 fukuda1 sato
 fukuda1:tanaka
 nakasone:a3 koizumi c2
 a3:nakasone koizumi
 takeshita:noda o4 g0-1
-miyazawa:a2 hosokawa x5 g0-2
+miyazawa:l110 a2 hosokawa x5 g0-2
 a2:miyazawa a1 b2 g0-2
-hosokawa:b1 b2 g1-0
+hosokawa:l110 b1 b2 g1-0
 b1:v1 v4 hosokawa
 b2:hosokawa a2 g1-0
-murayama:b3 g1-1
+murayama:l110 b3 g1-1
 b3:murayama g1-1 g1-2
 b4:e6 v1
 c2:koizumi a3 g2-0
@@ -819,9 +830,9 @@ const kn=i=>i[0]==='g'&&!by[i]?GN[i[1]][i[3]]:nm(i);
 // 用語集の分け方: タブごとに [見出し, ひとこと, 言葉]
 const GR={1:[
 ['占領期の改革','敗戦から独立まで','l104 o1 o2 o3 o4 yoshida'],
-['長期政権の始まり','55年体制と首相たち','g0-0 a1 hato1 kishi ikeda sato tanaka fukuda1'],
+['長期政権の始まり','55年体制と首相たち','l109 g0-0 a1 hato1 kishi ikeda sato tanaka fukuda1'],
 ['長期政権の終わり','汚職と不信、そして1993年','nakasone a3 takeshita g0-1 miyazawa g0-2 a2'],
-['連立の時代','1党では決められない時代へ','g1-0 hosokawa b2 g1-1 murayama b3 g1-2'],
+['連立の時代','1党では決められない時代へ','l110 g1-0 hosokawa b2 g1-1 murayama b3 g1-2'],
 ['小泉改革','郵政民営化と小さな政府','g2-0 koizumi c2 g2-1 c1 g2-2 c3'],
 ['ねじれと政権交代','参院選の敗北から民主党政権へ','g3-0 d2 d3 g3-1 hato2 d4 g3-2 noda'],
 ['安倍〜現在','安保法制から、いまの政治まで','g4-0 abe e3 g4-1 g4-2 g4-3 g4-4']],
@@ -940,7 +951,7 @@ const ent=k=>{const g=lg(),i=k.slice(2);return k[0]==='c'?g.c[i]=g.c[i]||[0,0,0,
 function flush(){if(!now)return;const s=Math.min((Date.now()-now.t)/1000,120);lg().s+=s;if(now.k[0]!=='e'){const g=ent(now.k);g[0]+=s;if(now.k[0]==='c')g[4]=Math.max(g[4]||0,s)}now.t=Date.now();saveL()}
 function watch(){const k=where();if(now&&now.k===k)return;flush();now=k?{k,t:Date.now()}:null;if(k&&k[0]==='c'){ent(k)[1]++;saveL()}}
 function stopAt(){const k=where();if(!k)return;const x=lg().x;if(x[x.length-1]!==k)x.push(k);saveL()}
-const LN={59:'59条の図',69:'69条の図',100:'衆議院の優越の表',101:'選挙のしくみの表',102:'議席数の考え方',103:'安全保障の年表',104:'占領期の年表',105:'金融緩和のしくみ',106:'年齢の表',107:'組合せ問題の解き方',108:'資料問題の読み方'};
+const LN={59:'59条の図',69:'69条の図',100:'衆議院の優越の表',101:'選挙のしくみの表',102:'議席数の考え方',103:'安全保障の年表',104:'占領期の年表',105:'金融緩和のしくみ',106:'年齢の表',107:'組合せ問題の解き方',108:'資料問題の読み方',109:'外交の5人を比べる',110:'1990年代の5人を比べる'};
 function nm(i){if(by[i])return CARD[i]?term(i):i;if(i[0]==='g'){const[a,b]=i.slice(1).split('-');const c=GT[a][1][b];return `${c[0]} ${c[1]}`}return LN[i.slice(1)]||i}
 const days=()=>Object.keys(L).map(Number).filter(d=>L[d].s>5||Object.values(L[d].c).some(v=>v[3])).sort((a,b)=>b-a);
 function report(d=days()[0]){
@@ -1032,7 +1043,7 @@ function today(cur){
 }
 function theme(s){
   const n=s.mode==='t'?`${s.k+1}/${s.q.length}問`:`${s.i+1}/${s.sl.length}枚`;
-  if(s.set<0)return `<div class="cnt"><p><b>復習</b><span>${n}</span></p><p class="s"><span>前に学んだ問題の確認</span></p></div>`;
+  if(s.set<0)return `<div class="cnt"><p><b>復習</b><span>${n}</span></p><p class="s"><span>${s.mode==='t'?'前に学んだ問題の確認':s.ph===2?'まちがえた問題だけ、覚え直します':'復習の前に、まちがえやすい首相を比べます'}</span></p></div>`;
   const t=today(s.set);
   return `<div class="cnt"><p><b>${s.name}</b><span>${n}</span></p><p class="s"><span>${s.ph===2&&s.mode!=='t'?'まちがえた問題だけ、覚え直します':TH[s.set]}</span><span>${t.d}日目 ${t.done}/${t.all}完了</span></p>${t.html}</div>`;
 }
@@ -1080,7 +1091,7 @@ document.addEventListener('click',e=>{
   else if(d.a==='told'){X.told=1;saveX();push();draw()}
   else if(d.a==='home'){stopAt();leave();at='home';draw();push()}
   else if(d.a==='ask'||d.a==='no'){ask=d.a==='ask';draw()}
-  else if(d.a==='wipe'){S={};L={};F=[];saveF();now=null;saveL();P={n:0,ses:null,rv:0,fin:0};ask=false;save();draw()}
+  else if(d.a==='wipe'){S={};L={};F=[];saveF();now=null;saveL();P={n:0,ses:null,rv:0,fin:0,ord:P.ord};ask=false;save();draw()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.className==='tm')e.target.click()});
 const T0=Date.now();
