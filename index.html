@@ -414,9 +414,9 @@ const save=()=>{try{localStorage.setItem('seikei-v1',JSON.stringify(S));localSto
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let at='home',ask=false,yes=280;
 const due=()=>IDS.filter(i=>S[i]&&S[i].d<=day());
-const pick=()=>{const D=due(),a=D.filter(i=>by[i].pm).sort((x,y)=>(S[x].b>0)-(S[y].b>0)||S[y].m-S[x].m||S[x].d-S[y].d).slice(0,5);return [...D.filter(i=>!by[i].pm),...a].slice(0,30)};
+const pick=()=>{const D=due().sort((x,y)=>(S[x].b>0)-(S[y].b>0)||S[y].m-S[x].m||S[x].d-S[y].d);return [...D.filter(i=>by[i].pm).slice(0,5),...D.filter(i=>!by[i].pm)].slice(0,30)};
 // 比較カード: [番号, 比べる首相]。学んだ人には、次の復習の前に一度だけ見せる
-const CMP=[[109,['yoshida','hato1','kishi','sato','tanaka']],[110,['miyazawa','hosokawa','murayama']]];
+const CMP=[[102,['t1','t2','t3','t4','t5','t6','t7','t8']],[109,['yoshida','hato1','kishi','sato','tanaka']],[110,['miyazawa','hosokawa','murayama']]];
 const seen=k=>{P.cmp=[...new Set([...(P.cmp||[]),k])]};
 
 // 完了したセットのやり直し(rep)は別に持ち、本編の途中(hold)を消さない
@@ -443,10 +443,10 @@ function plan(){
 }
 function open(p){
   if(!P.ses){
-    if(p.rev){const D=pick(),C=CMP.filter(c=>c[1].every(i=>S[i])&&!(P.cmp||[]).includes(c[0])).map(c=>c[0]);C.forEach(seen);P.ses={set:-1,name:'復習',ph:C.length?0:1,sl:C.map(k=>['l',k]),i:0,ids:D.length?shuf(D):shuf(IDS.filter(i=>S[i])).slice(0,10)}}
+    if(p.rev){const D=pick(),C=CMP.filter(c=>c[1].every(i=>S[i])&&!(P.cmp||[]).includes(c[0])).map(c=>c[0]);C.forEach(seen);P.ses={set:-1,name:'復習',ph:C.length?0:1,sl:C.flatMap(k=>k===102?[['l',k],['c','hato1']]:[['l',k]]),i:0,ids:D.length?shuf(D):shuf(IDS.filter(i=>S[i])).slice(0,10)}}
     else{
       const s=SET[p.set],ids=s[5]?s[5].split(' '):shuf(IDS.filter(i=>S[i])).sort((a,b)=>((S[b]||{}).m||0)-((S[a]||{}).m||0)).slice(0,12);
-      P.ses={set:p.set,name:s[1],ph:s[5]&&(s[4]||!s[6])?0:1,i:0,ids,sl:s[5]?[...(s[4]===100?[['l',59]]:[]),...(s[4]?[['l',s[4]]]:[]),...s[3].map(i=>['g',s[2],i]),...(s[6]?[]:ids.map(i=>['c',i])),...(s[7]?[['l',s[7]]]:[])]:[]};if(s[7])seen(s[7]);
+      P.ses={set:p.set,name:s[1],ph:s[5]&&(s[4]||!s[6])?0:1,i:0,ids,sl:s[5]?[...(s[4]===100?[['l',59]]:[]),...(s[4]?[['l',s[4]]]:[]),...s[3].map(i=>['g',s[2],i]),...(s[6]?[]:ids.map(i=>['c',i])),...(s[7]?[['l',s[7]]]:[])]:[]};if(s[7])seen(s[7]);if(s[4]===102)seen(102);
     }
     Object.assign(P.ses,{k:0,miss:[],first:-1,cur:null,tot:P.ses.ids.length});
     if(P.ses.ph===1)test();
@@ -532,7 +532,7 @@ w4#参議院の選挙#[[3年ごと]]に[[半分]]を選び直す#衆議院:任�
 w5#内閣不信任決議#[[衆議院]]が「この内閣は信任できない」と決める#不信任決議:衆議院だけ 法的な力あり|問責決議:参議院 法的な力なし#内閣は、国会の信任で成り立つから(議院内閣制)。#可決されたら、10日以内に[[解散か総辞職]]。
 a1#55年体制#自民党と社会党が向き合い、[[自民党が政権を続けた]]#社会党:左右が統一 野党第一党|自民党:保守合同で誕生 与党#[[社会党の統一]]に対抗して、保守がまとまった。#順番は[[社会党の統一→自民党の結成]]。
 yoshida##[[サンフランシスコ平和条約]]と[[日米安全保障条約]]に調印#平和条約:独立を回復|安保条約:米軍が日本に残る#独立しても守りが弱く、アメリカに頼った。#2つは[[1951年の同じ日]]に調印した。
-hato1##[[日ソ共同宣言]]に調印し、[[国連加盟]]を実現#日ソ共同宣言:ソ連と国交を回復|国連加盟:同じ1956年に実現#加盟に反対していた[[ソ連と仲直り]]したから。#結んだのは「共同宣言」。[[平和条約はまだない]]。
+hato1##[[日ソ共同宣言]]に調印し、[[国連加盟]]を実現#ソ連と:鳩山一郎 1956年|中国と:田中角栄 1972年|別の人:鳩山由紀夫 2009年#加盟に反対していた[[ソ連と仲直り]]したから。#結んだのは「共同宣言」。[[平和条約はまだない]]。
 kishi##[[日米安全保障条約を改定]]し、混乱のなかで退陣#吉田茂:安保を結ぶ 1951年|岸信介:安保を改定 1960年#アメリカが日本を守る義務を、はっきりさせるため。#反対運動を[[安保闘争]]という。
 ikeda##[[国民所得倍増計画]]を打ち出した#岸信介:安保で対立 「政治」|池田勇人:暮らしを豊かに 「経済」#安保で割れた国民の目を、暮らしへ向けた。#[[高度経済成長]]の時代とセットで覚える。
 sato##[[非核三原則]]を表明し、[[沖縄の本土復帰]]を実現#非核三原則:1967年に表明|沖縄復帰:1972年#沖縄は「核抜き・本土なみ」で返すよう、アメリカに求めた。#[[持たず・つくらず・持ち込ませず]]。
@@ -643,7 +643,7 @@ function slide(x){
     108:['資料は、数字より先に題を読む','表と会話文の読み方',[['1. 題','何の数字か。<mark>人数か、割合か</mark>'],['2. 差','<mark>いちばん差が大きい所</mark>を見つける'],['3. 会話','その人が<mark>何を大事にしているか</mark>をつかむ'],['4. 消す','資料に<mark>書いていないこと</mark>を言う選択肢を消す']]],
     106:['18歳で変わったもの、20歳のままのもの','年齢の線を整理する',[['18歳','<mark>選挙、国民投票、裁判員、契約</mark>'],['20歳','<mark>酒、たばこ、馬券</mark>'],['25歳','衆議院議員に立候補'],['30歳','参議院議員、知事に立候補']]]};
   if(x[0]==='l'&&T4[x[1]]){const c=T4[x[1]];return `<div class="card"><small>${c[1]}</small><h2 class="l">${c[0]}</h2>${tb('',c[2])}</div>`}
-  if(x[0]==='l'&&x[1]===102)return `<div class="card"><small>議席数の問題は、この順で考える</small><h2 class="l">何を決める? → 何人いる?</h2>${tb('',[['1. 決めるもの','法律案・予算・首相の指名・憲法改正・不信任のどれか'],['2. 参議院','与党が<mark>過半数</mark>なら、法律案も成立'],['3. 足りないとき','<mark>法律案なら衆議院の3分の2</mark>。予算と首相の指名は、衆議院の議決が通る']])}<p>衆議院は465人で考えます。434人に減らす法律は、まだ適用されていません。</p></div>`;
+  if(x[0]==='l'&&x[1]===102)return `<div class="card"><small>議席数の問題は、ここで決まる</small><h2 class="l">過半数か、3分の2か</h2>${tb('',[['過半数<br>衆 233人<br>参 125人','法律案の可決(両院とも)<br><mark>内閣不信任案</mark>(衆議院だけ)'],['3分の2<br>衆 310人<br>参 166人','法律案の<mark>再可決</mark>(衆議院だけ)<br><mark>憲法改正</mark>の発議(両院とも)'],['人数は<br>いらない','予算、条約、首相の指名は、割れても<mark>衆議院の議決が通る</mark>']])}<p>衆議院465人、参議院248人の全員が出席した場合。再可決は、出席した人数の3分の2です。</p></div>`;
   if(x[0]==='g'){const c=GT[x[1]][1][x[2]];return `<div class="card g"><small>${c[0]} ・ ${c[2]}${c[4]===0&&c[3]>0?' <span class="tag">ねじれ国会</span>':''}</small><h2 class="l">${mk(c[1],GKEY)}</h2><ol class="ep">${GW[x[1]][x[2]].map((s,i)=>`<li><b>${['きっかけ','できごと','その後'][i]}</b><p>${mm(s)}</p></li>`).join('')}</ol><div class="hs">${house('衆議院の与党',c[3])}${house('参議院の与党',c[4])}</div></div>`}
   if(x[0]==='l')return x[1]===59?`<div class="card"><small>参議院が反対しても、法律にできる?</small><div class="fl"><div>衆議院<b class="y0">可決</b></div>→<div>参議院<b class="n0">否決</b></div>→<div>衆議院<b>もう一度</b></div></div><div class="mt"><i id="yb"></i><span style="left:${233/4.65}%">過半数</span><span style="left:${310/4.65}%">3分の2</span></div><input type="range" id="yes" min="0" max="465" value="${yes}" aria-label="賛成する人数"><p class="big" id="yr" aria-live="polite"></p><p>左右に動かして、成立する人数を探してください<br>(465人が出席したとき)</p></div>`
     :`<div class="card"><small>内閣をやめさせる力があるのは?</small><div class="fl" style="grid-template-columns:1fr 1fr;gap:12px;align-items:stretch"><div>衆議院<b>不信任決議</b><br>内閣は10日以内に<br><b class="n0">解散 か 総辞職</b></div><div>参議院<b>問責決議</b><br>法的な力はなく<br><b class="y0">やめなくてもよい</b></div></div>${look('参議院には<mark>解散がありません</mark>。だから、やめさせる力もない。')}</div>`;
@@ -1043,7 +1043,7 @@ function today(cur){
 }
 function theme(s){
   const n=s.mode==='t'?`${s.k+1}/${s.q.length}問`:`${s.i+1}/${s.sl.length}枚`;
-  if(s.set<0)return `<div class="cnt"><p><b>復習</b><span>${n}</span></p><p class="s"><span>${s.mode==='t'?'前に学んだ問題の確認':s.ph===2?'まちがえた問題だけ、覚え直します':'復習の前に、まちがえやすい首相を比べます'}</span></p></div>`;
+  if(s.set<0)return `<div class="cnt"><p><b>復習</b><span>${n}</span></p><p class="s"><span>${s.mode==='t'?'前に学んだ問題の確認':s.ph===2?'まちがえた問題だけ、覚え直します':'復習の前に、まちがえやすい所を確かめます'}</span></p></div>`;
   const t=today(s.set);
   return `<div class="cnt"><p><b>${s.name}</b><span>${n}</span></p><p class="s"><span>${s.ph===2&&s.mode!=='t'?'まちがえた問題だけ、覚え直します':TH[s.set]}</span><span>${t.d}日目 ${t.done}/${t.all}完了</span></p>${t.html}</div>`;
 }
