@@ -2,7 +2,7 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
-<title>全範囲 診断テスト（試作）</title>
+<title>公共政経全範囲 診断テスト</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#15171c);--ink:light-dark(#1d2129,#eceef2);--sub:light-dark(#5b6270,#a7aebb);--red:light-dark(#8c1a2b,#f0919d);--fill:#8c1a2b;--line:light-dark(#dcdfe5,#363b46);--tint:light-dark(#f5f6f8,#20242c);--gold:#f5c542;--ok:light-dark(#17693f,#7fd6a4);--okb:light-dark(#e6f4ec,#173527);--ngb:light-dark(#fbeaec,#3b1d23)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.7 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -29,7 +29,7 @@ table{border-collapse:collapse;width:100%;font-size:17px;line-height:1.4}th,td{b
 .li .d{background:var(--tint)}.li .u{background:var(--gold);color:#1d2129;border-color:var(--gold)}.li .e{border-style:dashed;color:var(--sub)}
 .sc{margin-bottom:14px;font-size:52px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}.sc small{font-size:20px}
 .rw{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:12px 0}.rw .sb{grid-column:1/-1;margin:2px 0;height:10px}
-.sb{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line);gap:2px}.sb i{display:block}.c4{background:none}.c1{background:var(--fill)}.c2{background:var(--gold)}.c3{background:repeating-linear-gradient(45deg,var(--sub) 0 2px,var(--line) 2px 6px)}
+.nb{display:inline-block}.sb{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--line);gap:2px}.sb i{display:block}.c4{background:none}.c1{background:var(--fill)}.c2{background:var(--gold)}.c3{background:repeating-linear-gradient(45deg,var(--sub) 0 2px,var(--line) 2px 6px)}
 .lg{list-style:none;padding:0;margin:10px 0}.lg li{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center}.lg i{width:16px;height:16px;border-radius:3px}.lg b{font-variant-numeric:tabular-nums}
 .pr{border:1.5px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.pr h3{margin:0 0 4px;font-size:21px;line-height:1.4;font-weight:900}.pr p{margin:6px 0;font-size:18px}.pr .big{margin:10px 0 0;min-height:44px}
 .k{font-size:16px;color:var(--sub);font-weight:700}.w{background:var(--gold);color:#1d2129;border-radius:4px;padding:1px 6px;font-size:16px;font-weight:700;white-space:nowrap}
@@ -148,9 +148,9 @@ const stay=f=>{f();sv();const y=scrollY;draw();scrollTo(0,y)};
 function go(x){v=x;draw();scrollTo(0,0)}
 function draw(){({home,q:ask,list,res:result,re:redo})[v]()}
 function home(){const n=cnt();
- A.innerHTML=`<h1>全範囲 診断テスト</h1><p class="s">確認用の試作版。成績はこの端末にだけ残り、どこにも送られません。</p>
- <ul><li>全34問。選ぶとすぐに、答えと解説が出る</li><li>あやしい所は「後で復習」を押す。まちがえた問題には自動で付く</li><li>いつやめてもよい。つづきから始められる</li></ul>
- <p>点数を競うテストではなく、足りない所を見つけて埋めるためのものです。問題はすべて自作で、数値は架空です。</p>
+ A.innerHTML=`<h1><span class="nb">公共政経全範囲</span> <span class="nb">診断テスト</span></h1>
+ <ul><li>全34問。選ぶとすぐに、答えと解説が出ます。</li><li>自信が無い回答時は「後で復習」を押してください。</li><li>いつやめてもOKです。つづきから始められます。</li></ul>
+ <p>足りない所を見つけて埋めるためのテストです。<br>問題はすべてオリジナルで、数値は架空です。</p>
  ${D.st==2?'<button class="big p" id="r">結果と復習を見る</button><button class="big" id="n">最初からもう一度</button>':D.st==1?`<button class="big p" id="c">つづきから（${n} / 34問）</button><button class="big" id="n">最初からやり直す</button>`:'<button class="big p" id="n">始める</button>'}`;
  if(el('r'))el('r').onclick=()=>go('res');
  if(el('c'))el('c').onclick=()=>{if(D.an[D.i]!==undefined){const L=Q.map((q,i)=>i).filter(i=>D.an[i]===undefined);D.i=L.find(i=>i>D.i)??L[0]??D.i}go('q')};
