@@ -33,7 +33,7 @@ table{border-collapse:collapse;width:100%;font-size:17px;line-height:1.4}th,td{b
 .lg{list-style:none;padding:0;margin:10px 0}.lg li{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center}.lg i{width:16px;height:16px;border-radius:3px}.lg b{font-variant-numeric:tabular-nums}
 .pr{border:1.5px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.pr h3{margin:0 0 4px;font-size:21px;line-height:1.4;font-weight:900}.pr p{margin:6px 0;font-size:18px}.pr .big{margin:10px 0 0;min-height:44px}
 .k{font-size:16px;color:var(--sub);font-weight:700}.w{background:var(--gold);color:#1d2129;border-radius:4px;padding:1px 6px;font-size:16px;font-weight:700;white-space:nowrap}
-.nav .u{min-width:140px}#z{scroll-margin-top:130px}
+.nav .u{min-width:140px}.nav .p:disabled{background:var(--line);border-color:var(--line);color:var(--sub);cursor:default}#z{scroll-margin-top:130px}
 details{border-top:1px solid var(--line)}summary{padding:12px 0;cursor:pointer;font-weight:700;line-height:1.45}.ok{color:var(--ok)}.ng{color:var(--red)}
 .e2{margin:6px 0;padding:0;list-style:none;font-size:19px}.e2 li{margin:10px 0}
 </style></head><body><div id="a"></div>
@@ -145,25 +145,31 @@ const ex=(q,a)=>`<p><b>正解は ${NN[q.a]}</b>${a>=0&&a!==q.a?`（あなたの�
 const later=on=>`<button id="u" class="u ${on?'on':''}" aria-pressed="${!!on}">${on?'✓ ':''}後で復習</button>`;
 // 問題と、答えたあとの正誤・解説（本番の通しとやり直しで共通）
 const body=(q,a)=>{const dn=a!==undefined;return `<div class="f">${FD[q.f]}</div><p class="q">${q.q}</p>${mt(q)}<div>${opts(q,k=>dn?(k===q.a?'r':k===a?'x':''):'',dn?'div':'button')}</div>${dn?`<div id="z"><p><b class="${a===q.a?'ok':'ng'}">${a===q.a?'正解':a<0?'わからない':'まちがい'}</b></p>${a===q.a?'<p class="s">まぐれや、あやしい所は「後で復習」へ。</p>':''}${ex(q,a)}</div>`:''}`};
+// 選んでから「回答する」で決まる。それまでは何度でも選び直せる
+const send1='<div class="nav"><div><button class="p" id="x" disabled>回答する</button></div></div>';
+function choose(f){let k=null;A.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{k=+b.dataset.k;A.querySelectorAll('[data-k]').forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b)});el('x').disabled=false});
+ el('x').onclick=()=>{if(k===null)return;f(k);draw();el('z').scrollIntoView();
+  // 二度押しで解説を飛ばさない
+  const x=el('x'),g=x.onclick,t=Date.now();x.onclick=()=>{if(Date.now()-t>(window.LK??500))g()}}}
 const stay=f=>{f();sv();const y=scrollY;draw();scrollTo(0,y)};
 function go(x){v=x;draw();scrollTo(0,0)}
 function draw(){({home,q:ask,list,res:result,re:redo})[v]()}
 function home(){const n=cnt();
  A.innerHTML=`<h1><span class="nb">公共政経全範囲</span> <span class="nb">診断テスト</span></h1>
- <ul><li>全34問。選ぶとすぐに、答えと解説が出ます。</li><li>自信が無い回答時は「後で復習」を押してください。</li><li>いつやめてもOKです。つづきから始められます。</li></ul>
+ <ul><li>全34問。回答するとすぐに、答えと解説が出ます。</li><li>自信が無い回答時は「後で復習」を押してください。</li><li>いつやめてもOKです。つづきから始められます。</li></ul>
  <p>足りない所を見つけて埋めるためのテストです。<br>問題はすべてオリジナルで、数値は架空です。</p>
  ${D.st==2?'<button class="big p" id="r">結果と復習を見る</button><button class="big" id="n">最初からもう一度</button>':D.st==1?`<button class="big p" id="c">つづきから（${n} / 34問）</button><button class="big" id="n">最初からやり直す</button>`:'<button class="big p" id="n">始める</button>'}
- <a class="big a" href="./">特訓アプリに戻る</a><p class="s">${on()?'結果は、このアプリを用意した人に自動で届きます。名前は送りません。止めるときは、特訓アプリの「記録を見る」でオフにできます。':'結果はこの端末にだけ残り、どこにも送られません。'}</p>`;
+ <a class="big a" href="./">特訓アプリに戻る</a><p class="s">${on()?'結果は自動で送信されます（名前は送りません）。特訓アプリの「記録を見る」で止められます。':'結果はこの端末にだけ残り、どこにも送られません。'}</p>`;
  if(el('r'))el('r').onclick=()=>go('res');
  if(el('c'))el('c').onclick=()=>{if(D.an[D.i]!==undefined){const L=Q.map((q,i)=>i).filter(i=>D.an[i]===undefined);D.i=L.find(i=>i>D.i)??L[0]??D.i}go('q')};
  el('n').onclick=()=>{if(D.st&&!confirm('今の記録を消して、最初から始めますか？'))return;const m=(D.n||1)+(cnt()?1:0);D=fresh();D.n=m;D.st=1;sv();go('q')}}
 let t0=0;
 function ask(){t0=Date.now();const i=D.i,q=Q[i],a=D.an[i],dn=a!==undefined,end=cnt()==34;
- A.innerHTML=`<div class="top"><button id="l">一覧</button><span>${i+1} / 34</span></div><div class="bar"><i style="width:${(i+1)/34*100}%"></i></div>${body(q,a)}${dn?`<div class="nav"><div>${later(D.rv[i])}<button class="p" id="x">${end?'結果を見る':i<33?'次へ':'一覧へ'}</button></div></div>`:''}`;
+ A.innerHTML=`<div class="top"><button id="l">一覧</button><span>${i+1} / 34</span></div><div class="bar"><i style="width:${(i+1)/34*100}%"></i></div>${body(q,a)}${dn?`<div class="nav"><div>${later(D.rv[i])}<button class="p" id="x">${end?'結果を見る':i<33?'次へ':'一覧へ'}</button></div></div>`:send1}`;
  el('l').onclick=()=>go('list');
  if(dn){el('u').onclick=()=>stay(()=>{if(D.rv[i])delete D.rv[i];else D.rv[i]=1;chg()});
   el('x').onclick=()=>{if(end){D.st=2;sv();go('res')}else if(i<33){D.i++;sv();go('q')}else go('list')}}
- else A.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{D.an[i]=+b.dataset.k;D.s[i]=Math.min(300,Math.round((Date.now()-t0)/1000));D.d[i]=today();if(D.an[i]!==q.a)D.rv[i]=1;chg();draw();el('z').scrollIntoView()})}
+ else choose(k=>{D.an[i]=k;D.s[i]=Math.min(300,Math.round((Date.now()-t0)/1000));D.d[i]=today();if(k!==q.a)D.rv[i]=1;chg()})}
 function list(){const n=cnt();
  A.innerHTML=`<div class="top"><button id="h">トップへ</button></div><h1>問題の一覧</h1><p class="s">黄色は「後で復習」、点線はまだの問題。番号を押すとその問題へ。</p>
  <div class="li">${Q.map((q,i)=>{const a=D.an[i],y=a===undefined?'':a===q.a?'○':'×';return `<button data-i="${i}" class="${D.rv[i]?'u':y?'d':'e'}" aria-label="${i+1}問目 ${y?(y=='○'?'正解':'まちがい'):'まだ'}${D.rv[i]?' 後で復習':''}">${i+1}<small>${y}</small></button>`}).join('')}</div>
@@ -199,15 +205,15 @@ function result(){const P=[0,0,0,0];Q.forEach((q,i)=>P[kind(i)]++);
 function redo(){const r=D.re,n=r.L.length;D.cl=D.cl||{};
  if(r.i>=n){const ok=r.L.filter(i=>D.cl[i]).length;A.innerHTML=`<h1>やり直しの結果</h1><div class="sc">${ok}<small> / ${n}問 できた</small></div><p>${ok<n?`残りの${n-ok}問は、復習してからまたやり直せます。日をあけて解くと、覚えたかどうかを確かめやすくなります。`:'すべてできました。'}</p><button class="big p" id="e">結果に戻る</button>`;D.re=null;sv();el('e').onclick=()=>go('res');return}
  const i=r.L[r.i],q=Q[i],a=r.an[i],dn=a!==undefined;
- A.innerHTML=`<div class="top"><button id="l">結果へ</button><span>やり直し ${r.i+1} / ${n}</span></div><div class="bar"><i style="width:${(r.i+1)/n*100}%"></i></div>${body(q,a)}${dn?`<div class="nav"><div>${later(!D.cl[i])}<button class="p" id="x">${r.i<n-1?'次へ':'結果を見る'}</button></div></div>`:''}`;
+ A.innerHTML=`<div class="top"><button id="l">結果へ</button><span>やり直し ${r.i+1} / ${n}</span></div><div class="bar"><i style="width:${(r.i+1)/n*100}%"></i></div>${body(q,a)}${dn?`<div class="nav"><div>${later(!D.cl[i])}<button class="p" id="x">${r.i<n-1?'次へ':'結果を見る'}</button></div></div>`:send1}`;
  el('l').onclick=()=>go('res');
  if(dn){el('u').onclick=()=>stay(()=>{if(D.cl[i])delete D.cl[i];else D.cl[i]=1;chg()});el('x').onclick=()=>{r.i++;sv();go('re')}}
- else A.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{r.an[i]=+b.dataset.k;D.r2[i]=[today(),r.an[i]];if(r.an[i]===q.a)D.cl[i]=1;chg();draw();el('z').scrollIntoView()})}
+ else choose(k=>{r.an[i]=k;D.r2[i]=[today(),r.an[i]];if(k===q.a)D.cl[i]=1;chg()})}
 function row(i){const q=Q[i],a=D.an[i];return `<details data-r="${i}"><summary>${i+1}. ${q.n}　<span class="${a===q.a?'ok':'ng'}">${a===q.a?'正解':why(i)}</span>${D.rv[i]&&(D.cl||{})[i]?' <span class="ok">✓ やり直しでできた</span>':''}</summary>${D.rv[i]?`<p><b>${G[i][1]}</b></p>${see(i)}`:''}<p>${q.q}</p>${mt(q)}${opts(q,k=>k===q.a?'r':k===a?'x':'','div')}${ex(q,a)}</details>`}
 // ---- 結果を送る：特訓アプリと同じ受け口（gas/Code.gs）と設定（seikei-send）を使う。端末の記号に s と回数を付け、別の行にする ----
 const API='https://script.google.com/macros/s/AKfycbxd0DPgO-bNJ6MES9T6IbXgtrBvmKNWxZ7kTsr4j_sXDGZLD4YgwD4FBmQEjH320LXm/exec';
-function X(){try{return JSON.parse(localStorage.getItem('seikei-send'))||{}}catch(e){return{}}}
-function on(){const x=X();return !!(x.id&&x.told&&!x.off)}
+function X(){try{let x=JSON.parse(localStorage.getItem('seikei-send'));if(!x||!x.id){x={id:Math.random().toString(36).slice(2,8).padEnd(6,'0'),off:0,sent:{}};localStorage.setItem('seikei-send',JSON.stringify(x))}return x}catch(e){return{off:1}}}
+function on(){const x=X();return !!(x.id&&!x.off)}
 function today(){const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
 let tm;function chg(){D.dt=(D.dt||0)+1;sv();clearTimeout(tm);tm=setTimeout(push,6000)}
 const ot=(q,k)=>k<0?'わからない':Array.isArray(q.o[k])?q.o[k].join('・'):q.o[k];
