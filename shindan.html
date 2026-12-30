@@ -6,19 +6,19 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#15171c);--ink:light-dark(#1d2129,#eceef2);--sub:light-dark(#5b6270,#a7aebb);--red:light-dark(#8c1a2b,#f0919d);--fill:#8c1a2b;--line:light-dark(#dcdfe5,#363b46);--tint:light-dark(#f5f6f8,#20242c);--gold:#f5c542;--ok:light-dark(#17693f,#7fd6a4);--okb:light-dark(#e6f4ec,#173527);--ngb:light-dark(#fbeaec,#3b1d23)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 19px/1.7 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;-webkit-text-size-adjust:100%}
-#a{max-width:560px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom))}
+#a{max-width:560px;margin:auto;padding:env(safe-area-inset-top) 16px calc(92px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 h1{font-size:27px;line-height:1.3;margin:20px 0 8px;font-weight:900}h2{font-size:22px;margin:26px 0 8px;font-weight:900}
 p{margin:8px 0}ul{margin:8px 0;padding-left:1.2em}li{margin:4px 0}.s{color:var(--sub);font-size:17px}
-.top{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700}.top .t{margin-left:auto;font-variant-numeric:tabular-nums}
+.top{position:sticky;top:0;z-index:2;background:var(--bg);margin:calc(-1*env(safe-area-inset-top)) -16px 0;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700}.top .t{margin-left:auto;font-variant-numeric:tabular-nums}
 .top button{border:1px solid var(--line);background:none;border-radius:8px;padding:6px 12px;min-height:40px;font-weight:700}
 .bar{height:4px;background:var(--line);border-radius:2px;margin:8px 0 14px}.bar i{display:block;height:100%;background:var(--fill);border-radius:2px}
 .f{color:var(--red);font-weight:700;font-size:16px}.q{font-size:20px;margin:4px 0 14px}
 .m{background:var(--tint);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:19px}.m p{margin:8px 0}
 table{border-collapse:collapse;width:100%;font-size:17px;line-height:1.4}th,td{border:1px solid var(--line);padding:6px 5px;text-align:center;font-variant-numeric:tabular-nums}th{font-weight:700}
 .o{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;margin:7px 0;min-height:52px;line-height:1.5}
-.g{display:grid;grid-template-columns:22px repeat(var(--n),minmax(0,1fr));gap:8px;align-items:center}.g2{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:9px 10px}.g2>div{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:18px}.g2 span{white-space:nowrap;display:flex;align-items:center;gap:4px}.kn{font-style:normal;font-weight:700;font-size:14px;line-height:1;width:22px;height:22px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;background:light-dark(#5b6270,#a7aebb);color:light-dark(#fff,#15171c)}.o.on .kn{background:#fff;color:#8c1a2b}.m p.kp{display:flex;gap:8px}.kp .kn{margin-top:5px}.h{padding:0 13px;font-size:16px;color:var(--sub);font-weight:700}
+.g{display:grid;grid-template-columns:22px repeat(var(--n),minmax(0,1fr));gap:8px;align-items:center}.g2{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:9px 10px}.g2>div{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:18px}.g2 span{white-space:nowrap;display:flex;align-items:center;gap:4px}.kn{font-style:normal;font-weight:700;font-size:14px;line-height:1;width:22px;height:22px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;background:light-dark(#5b6270,#a7aebb);color:light-dark(#fff,#15171c)}.o.on .kn{background:#fff;color:#8c1a2b}.m p.kp{display:flex;gap:8px}.m .kp .kn{margin-top:5px}.h{padding:0 13px;font-size:16px;color:var(--sub);font-weight:700}
 .o b{color:var(--sub)}.o.on{border-color:var(--fill);background:var(--fill);color:#fff}.o.on b{color:#fff}
 .o.r{border-color:var(--ok);background:var(--okb)}.o.x{background:var(--ngb)}
 .nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
@@ -33,9 +33,10 @@ table{border-collapse:collapse;width:100%;font-size:17px;line-height:1.4}th,td{b
 .lg{list-style:none;padding:0;margin:10px 0}.lg li{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center}.lg i{width:16px;height:16px;border-radius:3px}.lg b{font-variant-numeric:tabular-nums}
 .pr{border:1.5px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.pr h3{margin:0 0 4px;font-size:21px;line-height:1.4;font-weight:900}.pr p{margin:6px 0;font-size:18px}.pr .big{margin:10px 0 0;min-height:44px}
 .k{font-size:16px;color:var(--sub);font-weight:700}.w{background:var(--gold);color:#1d2129;border-radius:4px;padding:1px 6px;font-size:16px;font-weight:700;white-space:nowrap}
-.nav .u{min-width:140px}.nav .p:disabled{background:var(--line);border-color:var(--line);color:var(--sub);cursor:default}#z{scroll-margin-top:130px}
+.nav .u{min-width:140px}.nav .p:disabled{background:var(--line);border-color:var(--line);color:var(--sub);cursor:default}#z{scroll-margin-top:calc(64px + env(safe-area-inset-top));padding-top:6px}details{scroll-margin-top:calc(60px + env(safe-area-inset-top))}.nw{white-space:nowrap}.an{border-left:4px solid var(--ok);background:var(--okb);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0}.an.b{border-color:var(--red);background:var(--ngb)}.an .k{display:block}.ch{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;margin-right:14px}.ch small{color:var(--sub)}.jd{font-size:23px;font-weight:900}.o{position:relative}.o.r::after,.o.x::after{position:absolute;right:10px;top:-10px;font-size:13px;font-weight:700;line-height:1;padding:4px 7px;border-radius:6px;color:light-dark(#fff,#15171c)}.o.r::after{content:'正解';background:var(--ok)}.o.x::after{content:'あなた';background:var(--red)}.e2 li.kp{display:flex;gap:8px}.e2 .kn{margin-top:6px}
 details{border-top:1px solid var(--line)}summary{padding:12px 0;cursor:pointer;font-weight:700;line-height:1.45}.ok{color:var(--ok)}.ng{color:var(--red)}
 .e2{margin:6px 0;padding:0;list-style:none;font-size:19px}.e2 li{margin:10px 0}
+@media(max-width:374px){.g2>div{grid-template-columns:1fr}}
 </style></head><body><div id="a"></div>
 <script>
 const FD=['公共','憲法・政治','経済','労働・社会保障','国際'];
@@ -141,10 +142,12 @@ const mt=q=>(q.m||'').replace(/<p>([ア-エ])　(.*?)<\/p>/g,(_,k,t)=>`<p class=
 function opts(q,cls,tag){const lg=q.h&&q.h.length==3&&q.o.some(o=>o.some(x=>x.length>5)),g=Array.isArray(q.o[0])&&!lg;
  return (g?`<div class="g h" style="--n:${q.h.length}"><span></span>${q.h.map(x=>`<span>${kn(x)}</span>`).join('')}</div>`:'')+
  q.o.map((o,k)=>`<${tag} class="o ${g?'g':lg?'g2':''} ${cls(k)}" ${g?`style="--n:${q.h.length}"`:''} ${tag=='button'?`data-k="${k}"`:''}><b>${NN[k]}</b>${g?o.map(x=>`<span>${x}</span>`).join(''):lg?`<div>${o.map((x,j)=>`<span>${kn(q.h[j])}${x}</span>`).join('')}</div>`:' '+o}</${tag}>`).join('')}
-const ex=(q,a)=>`<p><b>正解は ${NN[q.a]}</b>${a>=0&&a!==q.a?`（あなたの答えは ${NN[a]}）`:''}</p><ul class="e2">${q.e.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const li=x=>x.replace(/^([ア-エ])：(.*)$/s,(_,k,t)=>`${kn(k)}<span>${t}</span>`);
+const at=(q,k)=>Array.isArray(q.o[k])?q.o[k].map((x,j)=>`<span class="ch">${/^[ア-エ]$/.test(q.h[j])?kn(q.h[j]):`<small>${q.h[j]}</small>`}${x}</span>`).join(''):q.o[k];
+const ex=(q,a)=>`<p class="an"><span class="k">正解 ${NN[q.a]}</span>${at(q,q.a)}</p>${a>=0&&a!==q.a?`<p class="an b"><span class="k">あなたの答え ${NN[a]}</span>${at(q,a)}</p>`:''}<ul class="e2">${q.e.map(x=>{const y=li(x);return `<li${y!==x?' class="kp"':''}>${y}</li>`}).join('')}</ul>`;
 const later=on=>`<button id="u" class="u ${on?'on':''}" aria-pressed="${!!on}">${on?'✓ ':''}後で復習</button>`;
 // 問題と、答えたあとの正誤・解説（本番の通しとやり直しで共通）
-const body=(q,a)=>{const dn=a!==undefined;return `<div class="f">${FD[q.f]}</div><p class="q">${q.q}</p>${mt(q)}<div>${opts(q,k=>dn?(k===q.a?'r':k===a?'x':''):'',dn?'div':'button')}</div>${dn?`<div id="z"><p><b class="${a===q.a?'ok':'ng'}">${a===q.a?'正解':a<0?'わからない':'まちがい'}</b></p>${a===q.a?'<p class="s">まぐれや、あやしい所は「後で復習」へ。</p>':''}${ex(q,a)}</div>`:''}`};
+const body=(q,a,on)=>{const dn=a!==undefined;return `<div class="f">${FD[q.f]}</div><p class="q">${q.q}</p>${mt(q)}<div>${opts(q,k=>dn?(k===q.a?'r':k===a?'x':''):'',dn?'div':'button')}</div>${dn?`<div id="z"><p class="jd ${a===q.a?'ok':'ng'}">${a===q.a?'○ 正解':a<0?'わからない':'× まちがい'}</p><p class="s">${on?'「後で復習」に入っています。':a===q.a?'まぐれや、あやしい所は「後で復習」へ。':'「後で復習」から外しました。'}</p>${ex(q,a)}</div>`:''}`};
 // 選んでから「回答する」で決まる。それまでは何度でも選び直せる
 const send1='<div class="nav"><div><button class="p" id="x" disabled>回答する</button></div></div>';
 function choose(f){let k=null;A.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{k=+b.dataset.k;A.querySelectorAll('[data-k]').forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b)});el('x').disabled=false});
@@ -165,7 +168,7 @@ function home(){const n=cnt();
  el('n').onclick=()=>{if(D.st&&!confirm('今の記録を消して、最初から始めますか？'))return;const m=(D.n||1)+(cnt()?1:0);D=fresh();D.n=m;D.st=1;sv();go('q')}}
 let t0=0;
 function ask(){t0=Date.now();const i=D.i,q=Q[i],a=D.an[i],dn=a!==undefined,end=cnt()==34;
- A.innerHTML=`<div class="top"><button id="l">一覧</button><span>${i+1} / 34</span><button class="t" id="q">やめる</button></div><div class="bar"><i style="width:${(i+1)/34*100}%"></i></div>${body(q,a)}${dn?`<div class="nav"><div>${later(D.rv[i])}<button class="p" id="x">${end?'結果を見る':i<33?'次へ':'一覧へ'}</button></div></div>`:send1}`;
+ A.innerHTML=`<div class="top"><button id="l">一覧</button><span>${i+1} / 34</span><button class="t" id="q">やめる</button></div><div class="bar"><i style="width:${(i+1)/34*100}%"></i></div>${body(q,a,D.rv[i])}${dn?`<div class="nav"><div>${later(D.rv[i])}<button class="p" id="x">${end?'結果を見る':i<33?'次へ':'一覧へ'}</button></div></div>`:send1}`;
  el('l').onclick=()=>go('list');el('q').onclick=()=>go('home');
  if(dn){el('u').onclick=()=>stay(()=>{if(D.rv[i])delete D.rv[i];else D.rv[i]=1;chg()});
   el('x').onclick=()=>{if(end){D.st=2;sv();go('res')}else if(i<33){D.i++;sv();go('q')}else go('list')}}
@@ -195,7 +198,7 @@ function result(){const P=[0,0,0,0];Q.forEach((q,i)=>P[kind(i)]++);
  ${T.length?`<h2>まずやること</h2>${T.map((i,k)=>`<div class="pr"><h3>${k+1}. ${Q[i].n}</h3><p>${G[i][1]}</p><p class="k">${FD[Q[i].f]}・${why(i)}</p>${see(i)}<button class="big" data-j="${i}">解説を読む</button></div>`).join('')}
  <p class="s">まちがえた問題を重くし、よく出る単元を先にした順です。</p>
  <button class="big ${P[3]?'':'p'}" id="g">${left.length?`${D.re?'やり直しのつづき':'復習をやり直す'}（残り ${left.length}問）`:'もう一度やり直す'}</button><p class="s">${left.length?'復習してから解くと、覚え直せたかを確かめられます。最初の結果は消えません。':'復習する問題は、すべてやり直しでできました。'}</p>`:'<h2>まずやること</h2><p>復習する問題はありません。</p>'}
- <h2>分野ごとの正解</h2>${F.map(([m,x])=>`<div class="rw"><b>${m}</b><span>${x[0]+x[1]} / ${x[0]+x[1]+x[2]}問${x[1]?`（復習 ${x[1]}）`:''}</span>${sb(x)}</div>`).join('')}<p class="s">1分野は4〜8問なので、目安として見てください。</p>
+ <h2>分野ごとの正解</h2>${F.map(([m,x])=>`<div class="rw"><b>${m}</b><span>${x[3]==x[0]+x[1]+x[2]+x[3]?'まだ':`${x[0]+x[1]} / ${x[0]+x[1]+x[2]}問${x[1]?`（復習 ${x[1]}）`:''}`}</span>${sb(x)}</div>`).join('')}<p class="s">1分野は4〜8問なので、目安として見てください。</p>
  <h2>後で復習（${L.length}問）</h2>${L.length?'<p class="s">先にやるとよい順。</p>':''}<div id="d">${L.map(row).join('')||'<p>ありません。</p>'}</div>
  <h2>それ以外の問題（${O.length}問）</h2>${O.map(row).join('')}`;
  el('h').onclick=()=>go('home');if(el('c'))el('c').onclick=()=>{D.i=Q.findIndex((q,i)=>D.an[i]===undefined);sv();go('q')};
@@ -205,11 +208,11 @@ function result(){const P=[0,0,0,0];Q.forEach((q,i)=>P[kind(i)]++);
 function redo(){const r=D.re,n=r.L.length;D.cl=D.cl||{};
  if(r.i>=n){const ok=r.L.filter(i=>D.cl[i]).length;A.innerHTML=`<h1>やり直しの結果</h1><div class="sc">${ok}<small> / ${n}問 できた</small></div><p>${ok<n?`残りの${n-ok}問は、復習してからまたやり直せます。日をあけて解くと、覚えたかどうかを確かめやすくなります。`:'すべてできました。'}</p><button class="big p" id="e">結果に戻る</button>`;D.re=null;sv();el('e').onclick=()=>go('res');return}
  const i=r.L[r.i],q=Q[i],a=r.an[i],dn=a!==undefined;
- A.innerHTML=`<div class="top"><button id="l">結果へ</button><span>やり直し ${r.i+1} / ${n}</span><button class="t" id="q">やめる</button></div><div class="bar"><i style="width:${(r.i+1)/n*100}%"></i></div>${body(q,a)}${dn?`<div class="nav"><div>${later(!D.cl[i])}<button class="p" id="x">${r.i<n-1?'次へ':'結果を見る'}</button></div></div>`:send1}`;
+ A.innerHTML=`<div class="top"><button id="l">結果へ</button><span>やり直し ${r.i+1} / ${n}</span><button class="t" id="q">やめる</button></div><div class="bar"><i style="width:${(r.i+1)/n*100}%"></i></div>${body(q,a,!D.cl[i])}${dn?`<div class="nav"><div>${later(!D.cl[i])}<button class="p" id="x">${r.i<n-1?'次へ':'結果を見る'}</button></div></div>`:send1}`;
  el('l').onclick=()=>go('res');el('q').onclick=()=>go('home');
  if(dn){el('u').onclick=()=>stay(()=>{if(D.cl[i])delete D.cl[i];else D.cl[i]=1;chg()});el('x').onclick=()=>{r.i++;sv();go('re')}}
  else choose(k=>{r.an[i]=k;D.r2[i]=[today(),r.an[i]];if(k===q.a)D.cl[i]=1;chg()})}
-function row(i){const q=Q[i],a=D.an[i];return `<details data-r="${i}"><summary>${i+1}. ${q.n}　<span class="${a===q.a?'ok':'ng'}">${a===q.a?'正解':why(i)}</span>${D.rv[i]&&(D.cl||{})[i]?' <span class="ok">✓ やり直しでできた</span>':''}</summary>${D.rv[i]?`<p><b>${G[i][1]}</b></p>${see(i)}`:''}<p>${q.q}</p>${mt(q)}${opts(q,k=>k===q.a?'r':k===a?'x':'','div')}${ex(q,a)}</details>`}
+function row(i){const q=Q[i],a=D.an[i];return `<details data-r="${i}"><summary>${i+1}. ${q.n}　<span class="nw ${a===q.a?'ok':'ng'}">${a===q.a?'○ 正解':a<0?why(i):'× まちがい'}</span>${D.rv[i]&&(D.cl||{})[i]?' <span class="ok">✓ やり直しでできた</span>':''}</summary>${D.rv[i]?`<p><b>${G[i][1]}</b></p>${see(i)}`:''}<p>${q.q}</p>${mt(q)}${opts(q,k=>k===q.a?'r':k===a?'x':'','div')}${ex(q,a)}</details>`}
 // ---- 結果を送る：特訓アプリと同じ受け口（gas/Code.gs）と設定（seikei-send）を使う。端末の記号に s と回数を付け、別の行にする ----
 const API='https://script.google.com/macros/s/AKfycbxd0DPgO-bNJ6MES9T6IbXgtrBvmKNWxZ7kTsr4j_sXDGZLD4YgwD4FBmQEjH320LXm/exec';
 function X(){try{let x=JSON.parse(localStorage.getItem('seikei-send'));if(!x||!x.id){x={id:Math.random().toString(36).slice(2,8).padEnd(6,'0'),off:0,sent:{}};localStorage.setItem('seikei-send',JSON.stringify(x))}return x}catch(e){return{off:1}}}
