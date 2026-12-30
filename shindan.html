@@ -18,7 +18,7 @@ p{margin:8px 0}ul{margin:8px 0;padding-left:1.2em}li{margin:4px 0}.s{color:var(-
 .m{background:var(--tint);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:19px}.m p{margin:8px 0}
 table{border-collapse:collapse;width:100%;font-size:17px;line-height:1.4}th,td{border:1px solid var(--line);padding:6px 5px;text-align:center;font-variant-numeric:tabular-nums}th{font-weight:700}
 .o{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;margin:7px 0;min-height:52px;line-height:1.5}
-.g{display:grid;grid-template-columns:22px repeat(var(--n),minmax(0,1fr));gap:8px;align-items:center}.g2{display:flex;flex-wrap:wrap;gap:0 14px;align-items:baseline}.g2 span{white-space:nowrap}.g2 em{font-style:normal;font-size:16px;opacity:.75;margin-right:5px}.h{padding:0 13px;font-size:16px;color:var(--sub);font-weight:700}
+.g{display:grid;grid-template-columns:22px repeat(var(--n),minmax(0,1fr));gap:8px;align-items:center}.g2{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:9px 10px}.g2>div{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:18px}.g2 span{white-space:nowrap;display:flex;align-items:center;gap:4px}.kn{font-style:normal;font-weight:700;font-size:14px;line-height:1;width:22px;height:22px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;background:light-dark(#5b6270,#a7aebb);color:light-dark(#fff,#15171c)}.o.on .kn{background:#fff;color:#8c1a2b}.m p.kp{display:flex;gap:8px}.kp .kn{margin-top:5px}.h{padding:0 13px;font-size:16px;color:var(--sub);font-weight:700}
 .o b{color:var(--sub)}.o.on{border-color:var(--fill);background:var(--fill);color:#fff}.o.on b{color:#fff}
 .o.r{border-color:var(--ok);background:var(--okb)}.o.x{background:var(--ngb)}
 .nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
@@ -135,9 +135,12 @@ const score=an=>{let p=0,c=0;Q.forEach((q,i)=>{if(an[i]===q.a){p+=q.p;c++}});ret
 if(!D.sh)D.sh={};
 const gv=i=>D.an[i]===undefined&&D.sh[i];
 const cnt=()=>Q.filter((q,i)=>D.an[i]!==undefined||D.sh[i]).length;
+// 記号のア〜エは、答えの文字とまぎれないよう四角い印にする
+const kn=x=>/^[ア-エ]$/.test(x)?`<i class="kn">${x}</i>`:x;
+const mt=q=>(q.m||'').replace(/<p>([ア-エ])　(.*?)<\/p>/g,(_,k,t)=>`<p class="kp">${kn(k)}<span>${t}</span></p>`);
 function opts(q,cls,tag){const lg=q.h&&q.h.length==3&&q.o.some(o=>o.some(x=>x.length>5)),g=Array.isArray(q.o[0])&&!lg;
- return (g?`<div class="g h" style="--n:${q.h.length}"><span></span>${q.h.map(x=>`<span>${x}</span>`).join('')}</div>`:'')+
- q.o.map((o,k)=>`<${tag} class="o ${g?'g':lg?'g2':''} ${cls(k)}" ${g?`style="--n:${q.h.length}"`:''} ${tag=='button'?`data-k="${k}" aria-pressed="${cls(k)=='on'}"`:''}><b>${NN[k]}</b>${g?o.map(x=>`<span>${x}</span>`).join(''):lg?o.map((x,j)=>`<span><em>${q.h[j]}</em>${x}</span>`).join(''):' '+o}</${tag}>`).join('')}
+ return (g?`<div class="g h" style="--n:${q.h.length}"><span></span>${q.h.map(x=>`<span>${kn(x)}</span>`).join('')}</div>`:'')+
+ q.o.map((o,k)=>`<${tag} class="o ${g?'g':lg?'g2':''} ${cls(k)}" ${g?`style="--n:${q.h.length}"`:''} ${tag=='button'?`data-k="${k}" aria-pressed="${cls(k)=='on'}"`:''}><b>${NN[k]}</b>${g?o.map(x=>`<span>${x}</span>`).join(''):lg?`<div>${o.map((x,j)=>`<span>${kn(q.h[j])}${x}</span>`).join('')}</div>`:' '+o}</${tag}>`).join('')}
 function go(x){v=x;draw();scrollTo(0,0)}
 function draw(){
  if(v=='home'){const on=D.st==1;
@@ -150,7 +153,7 @@ function draw(){
   b('n').onclick=()=>{if(D.st&&!confirm('今の解答と結果を消して、最初から始めますか？'))return;D=fresh();D.st=1;sv();go('q')};
  }else if(v=='q'){const q=Q[D.i],a=D.an[D.i],dn=!!D.sh[D.i];
   A.innerHTML=`<div class="top"><button id="l">一覧</button><span>${D.i+1} / 34</span><span class="t" id="t">${tl()}</span></div><div class="bar"><i style="width:${(D.i+1)/34*100}%"></i></div>
-  <div class="f">${FD[q.f]}・${q.p}点</div><p class="q">${q.q}</p>${q.m||''}<div>${opts(q,k=>dn?(k===q.a?'r':k===a?'x':''):a===k?'on':'',dn?'div':'button')}</div>${dn?`<div id="z"><p><b class="${a===q.a?'ok':'ng'}">${a===undefined?'わからない（復習に入れました）':a===q.a?(D.un[D.i]?'正解（自信なし・復習に入れました）':'正解'):'まちがい（復習に入れました）'}</b></p>${ex(q,a)}</div>`:`<button class="big see" id="s">${a===undefined?'わからないので答えを見る':'答えを見る'}</button>`}
+  <div class="f">${FD[q.f]}・${q.p}点</div><p class="q">${q.q}</p>${mt(q)}<div>${opts(q,k=>dn?(k===q.a?'r':k===a?'x':''):a===k?'on':'',dn?'div':'button')}</div>${dn?`<div id="z"><p><b class="${a===q.a?'ok':'ng'}">${a===undefined?'わからない（復習に入れました）':a===q.a?(D.un[D.i]?'正解（自信なし・復習に入れました）':'正解'):'まちがい（復習に入れました）'}</b></p>${ex(q,a)}</div>`:`<button class="big see" id="s">${a===undefined?'わからないので答えを見る':'答えを見る'}</button>`}
   <div class="nav"><div><button id="b" ${D.i?'':'disabled style="opacity:.35"'}>戻る</button>${dn?'':`<button id="u" class="u ${D.un[D.i]?'on':''}" aria-pressed="${!!D.un[D.i]}">${D.un[D.i]?'✓ ':''}自信なし</button>`}<button class="p" id="x">${D.i<33?'次へ':'一覧で確認'}</button></div></div>`;
   A.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(D.an[D.i]===k)delete D.an[D.i];else D.an[D.i]=k;sv();const y=scrollY;draw();scrollTo(0,y)});
   l.onclick=()=>go('list');b.onclick=()=>{if(D.i){D.i--;sv();go('q')}};x.onclick=()=>{if(D.i<33){D.i++;sv();go('q')}else go('list')};
@@ -196,14 +199,14 @@ const ex=(q,a)=>`<p><b>正解は ${NN[q.a]}</b>${a!==undefined&&a!==q.a?`（あ�
 function redo(){const r=D.re,n=r.L.length;
  if(r.i>=n){const ok=r.L.filter(i=>(D.cl||{})[i]).length;A.innerHTML=`<h1>やり直しの結果</h1><div class="sc">${ok}<small> / ${n}問</small></div><p>自信を持って正解できた数です。</p><p>${ok<n?`残りの${n-ok}問は、復習してからまたやり直せます。日をあけて解くと、覚えたかどうかを確かめやすくなります。`:'すべてできました。'}</p><button class="big p" id="e">結果に戻る</button>`;D.re=null;sv();document.getElementById('e').onclick=()=>go('res');return}
  const i=r.L[r.i],q=Q[i],a=r.an[i],dn=a!==undefined;
- A.innerHTML=`<div class="top"><button id="l">結果へ</button><span>やり直し ${r.i+1} / ${n}</span></div><div class="bar"><i style="width:${(r.i+1)/n*100}%"></i></div><div class="f">${FD[q.f]}</div><p class="q">${q.q}</p>${q.m||''}<div>${opts(q,k=>dn?(k===q.a?'r':k===a?'x':''):'',dn?'div':'button')}</div>${dn?`<div id="z"><p><b class="${a===q.a?'ok':'ng'}">${a===q.a?(r.un[i]?'正解（自信なし）':'正解'):'まちがい'}</b></p>${ex(q,a)}</div>`:''}
+ A.innerHTML=`<div class="top"><button id="l">結果へ</button><span>やり直し ${r.i+1} / ${n}</span></div><div class="bar"><i style="width:${(r.i+1)/n*100}%"></i></div><div class="f">${FD[q.f]}</div><p class="q">${q.q}</p>${mt(q)}<div>${opts(q,k=>dn?(k===q.a?'r':k===a?'x':''):'',dn?'div':'button')}</div>${dn?`<div id="z"><p><b class="${a===q.a?'ok':'ng'}">${a===q.a?(r.un[i]?'正解（自信なし）':'正解'):'まちがい'}</b></p>${ex(q,a)}</div>`:''}
  <div class="nav"><div>${dn?`<button class="p" id="x">${r.i<n-1?'次へ':'やり直しの結果を見る'}</button>`:`<button id="u" style="flex:1" class="u ${r.un[i]?'on':''}" aria-pressed="${!!r.un[i]}">${r.un[i]?'✓ ':''}自信なし（答える前に押す）</button>`}</div></div>`;
  const b=x=>document.getElementById(x);b('l').onclick=()=>go('res');
  if(dn)b('x').onclick=()=>{r.i++;sv();go('re')};
  else{b('u').onclick=()=>{if(r.un[i])delete r.un[i];else r.un[i]=1;sv();const y=scrollY;draw();scrollTo(0,y)};
   A.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{r.an[i]=+c.dataset.k;if(r.an[i]===q.a&&!r.un[i])(D.cl=D.cl||{})[i]=1;sv();draw();b('z').scrollIntoView()})}
 }
-function row([q,i]){const a=D.an[i],o=a===q.a;return `<details data-r="${i}"><summary>${i+1}. ${q.n}　<span class="${o?'ok':'ng'}">${o?'正解':gv(i)?'わからない':a===undefined?'未解答':'まちがい'}${D.un[i]?'・自信なし':''}</span>${sure(i)?' <span class="w">思い違いかも</span>':''}${kind(i)&&(D.cl||{})[i]?' <span class="ok">✓ やり直しで正解</span>':''}</summary>${kind(i)?`<p><b>${G[i][1]}</b></p>${see(i)}`:''}<p>${q.q}</p>${q.m||''}${opts(q,k=>k===q.a?'r':k===a?'x':'','div')}${ex(q,a)}</details>`}
+function row([q,i]){const a=D.an[i],o=a===q.a;return `<details data-r="${i}"><summary>${i+1}. ${q.n}　<span class="${o?'ok':'ng'}">${o?'正解':gv(i)?'わからない':a===undefined?'未解答':'まちがい'}${D.un[i]?'・自信なし':''}</span>${sure(i)?' <span class="w">思い違いかも</span>':''}${kind(i)&&(D.cl||{})[i]?' <span class="ok">✓ やり直しで正解</span>':''}</summary>${kind(i)?`<p><b>${G[i][1]}</b></p>${see(i)}`:''}<p>${q.q}</p>${mt(q)}${opts(q,k=>k===q.a?'r':k===a?'x':'','div')}${ex(q,a)}</details>`}
 setInterval(()=>{const n=Date.now(),d=(n-last)/1000;last=n;if((v=='q'||v=='list')&&D.st==1&&!stp()&&!document.hidden&&d<3){const b=D.t;D.t+=d;if(b<LIM&&D.t>=LIM){D.snap={...D.an};sv();alert('60分たちました。続けて解いてもかまいません。60分時点の点数も結果に出ます。')}if(Math.floor(D.t/5)!=Math.floor(b/5))sv();const e=document.getElementById('t');if(e)e.textContent=tl()}},1000);
 addEventListener('pagehide',sv);
 draw();
