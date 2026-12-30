@@ -34,7 +34,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.4}th,td{b
 .lg{list-style:none;padding:0;margin:10px 0}.lg li{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center}.lg i{width:16px;height:16px;border-radius:3px}.lg b{font-variant-numeric:tabular-nums}
 .pr{border:1.5px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.pr h3{margin:0 0 4px;font-size:19px;line-height:1.4;font-weight:900}.pr p{margin:4px 0;font-size:16px}.pr .big{margin:10px 0 0;min-height:44px}
 .k{font-size:14px;color:var(--sub);font-weight:700}.w{background:var(--gold);color:#1d2129;border-radius:4px;padding:1px 6px;font-size:14px;font-weight:700;white-space:nowrap}
-.nav .u{min-width:118px}
+.nav .u{min-width:118px}#z{scroll-margin-top:130px}.see{color:var(--red);border-color:var(--red);margin:14px 0}
 details{border-top:1px solid var(--line)}summary{padding:12px 0;cursor:pointer;font-weight:700;line-height:1.45}.ok{color:var(--ok)}.ng{color:var(--red)}
 .e2{margin:6px 0;padding:0;list-style:none;font-size:16px}.e2 li{margin:7px 0}
 </style></head><body><div id="a"></div>
@@ -123,15 +123,19 @@ const G=[[2, "「合計」で選ぶ立場と「最も苦しい人」を見る立
 [2, "環境についての会議・取り決めの内容の区別", "地球サミット、京都議定書、パリ協定", ""]];
 const K='shindan-v1',LIM=3600,A=document.getElementById('a');
 let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
-const fresh=()=>({an:{},un:{},t:0,i:0,st:0,snap:null});
+const fresh=()=>({an:{},un:{},t:0,i:0,st:0,snap:null,sh:{}});
 if(!D||!D.an)D=fresh();
 let v='home',last=0;
 const sv=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
 const NN='①②③④⑤⑥⑦⑧';
 const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const tl=()=>D.t<LIM?'残り '+mm(LIM-D.t):'60分を '+mm(D.t-LIM)+' 超過';
+const stp=()=>v=='q'&&D.sh[D.i];
+const tl=()=>(stp()?'停止中 ':'')+(D.t<LIM?'残り '+mm(LIM-D.t):'60分を '+mm(D.t-LIM)+' 超過');
 const score=an=>{let p=0,c=0;Q.forEach((q,i)=>{if(an[i]===q.a){p+=q.p;c++}});return{p,c}};
-const cnt=()=>Object.keys(D.an).length;
+// sh＝途中で答えを見た問題。見た後は解答と自信なしの印を変えられない
+if(!D.sh)D.sh={};
+const gv=i=>D.an[i]===undefined&&D.sh[i];
+const cnt=()=>Q.filter((q,i)=>D.an[i]!==undefined||D.sh[i]).length;
 function opts(q,cls,tag){const g=Array.isArray(q.o[0]);
  return (g?`<div class="g h" style="--n:${q.h.length}"><span></span>${q.h.map(x=>`<span>${x}</span>`).join('')}</div>`:'')+
  q.o.map((o,k)=>`<${tag} class="o ${g?'g':''} ${cls(k)}" ${g?`style="--n:${q.h.length}"`:''} ${tag=='button'?`data-k="${k}" aria-pressed="${cls(k)=='on'}"`:''}><b>${NN[k]}</b>${g?o.map(x=>`<span>${x}</span>`).join(''):' '+o}</${tag}>`).join('')}
@@ -139,23 +143,24 @@ function go(x){v=x;draw();scrollTo(0,0)}
 function draw(){
  if(v=='home'){const on=D.st==1;
   A.innerHTML=`<h1>全範囲 診断テスト</h1><p class="s">確認用の試作版。成績はこの端末にだけ残り、どこにも送られません。</p>
-  <ul><li>34問・60分・100点満点</li><li>答え合わせは最後にまとめて行う</li><li>迷った問題は「自信なし」を押す。当たっても復習の候補に入る</li><li>途中で閉じてもよい。時計も止まる</li></ul>
+  <ul><li>34問・60分・100点満点</li><li>1問ごとに答えと解説を見られる。最後にまとめて見てもよい</li><li>迷った問題は「自信なし」を押す。当たっても復習の候補に入る</li><li>解説を読んでいる間と、閉じている間は時計が止まる</li></ul>
   <p>問題はすべて自作で、数値は架空です。得点は本番の点数の予想ではなく、弱い分野を見つけるために使います。</p>
   ${D.st==2?'<button class="big p" id="r">前回の結果を見る</button><button class="big" id="n">最初からもう一度</button>':on?`<button class="big p" id="c">つづきから（${cnt()} / 34問 解答ずみ）</button><button class="big" id="n">最初からやり直す</button>`:'<button class="big p" id="n">始める</button>'}`;
   const b=x=>document.getElementById(x);
   if(b('r'))b('r').onclick=()=>go('res');if(b('c'))b('c').onclick=()=>go('q');
   b('n').onclick=()=>{if(D.st&&!confirm('今の解答と結果を消して、最初から始めますか？'))return;D=fresh();D.st=1;sv();go('q')};
- }else if(v=='q'){const q=Q[D.i];
+ }else if(v=='q'){const q=Q[D.i],a=D.an[D.i],dn=!!D.sh[D.i];
   A.innerHTML=`<div class="top"><button id="l">一覧</button><span>${D.i+1} / 34</span><span class="t" id="t">${tl()}</span></div><div class="bar"><i style="width:${(D.i+1)/34*100}%"></i></div>
-  <div class="f">${FD[q.f]}・${q.p}点</div><p class="q">${q.q}</p>${q.m||''}<div>${opts(q,k=>D.an[D.i]===k?'on':'','button')}</div>
-  <div class="nav"><div><button id="b" ${D.i?'':'disabled style="opacity:.35"'}>戻る</button><button id="u" class="u ${D.un[D.i]?'on':''}" aria-pressed="${!!D.un[D.i]}">${D.un[D.i]?'✓ ':''}自信なし</button><button class="p" id="x">${D.i<33?'次へ':'一覧で確認'}</button></div></div>`;
+  <div class="f">${FD[q.f]}・${q.p}点</div><p class="q">${q.q}</p>${q.m||''}<div>${opts(q,k=>dn?(k===q.a?'r':k===a?'x':''):a===k?'on':'',dn?'div':'button')}</div>${dn?`<div id="z"><p><b class="${a===q.a?'ok':'ng'}">${a===undefined?'わからない（復習に入れました）':a===q.a?(D.un[D.i]?'正解（自信なし・復習に入れました）':'正解'):'まちがい（復習に入れました）'}</b></p>${ex(q,a)}</div>`:`<button class="big see" id="s">${a===undefined?'わからないので答えを見る':'答えを見る'}</button>`}
+  <div class="nav"><div><button id="b" ${D.i?'':'disabled style="opacity:.35"'}>戻る</button>${dn?'':`<button id="u" class="u ${D.un[D.i]?'on':''}" aria-pressed="${!!D.un[D.i]}">${D.un[D.i]?'✓ ':''}自信なし</button>`}<button class="p" id="x">${D.i<33?'次へ':'一覧で確認'}</button></div></div>`;
   A.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(D.an[D.i]===k)delete D.an[D.i];else D.an[D.i]=k;sv();const y=scrollY;draw();scrollTo(0,y)});
   l.onclick=()=>go('list');b.onclick=()=>{if(D.i){D.i--;sv();go('q')}};x.onclick=()=>{if(D.i<33){D.i++;sv();go('q')}else go('list')};
-  u.onclick=()=>{if(D.un[D.i])delete D.un[D.i];else D.un[D.i]=1;sv();const y=scrollY;draw();scrollTo(0,y)};
+  if(!dn){document.getElementById('s').onclick=()=>{D.sh[D.i]=1;if(a===undefined)delete D.un[D.i];sv();draw();document.getElementById('z').scrollIntoView()};
+  u.onclick=()=>{if(D.un[D.i])delete D.un[D.i];else D.un[D.i]=1;sv();const y=scrollY;draw();scrollTo(0,y)}}
  }else if(v=='list'){const r=34-cnt();
-  A.innerHTML=`<div class="top"><button id="h">中断する</button><span class="t" id="t">${tl()}</span></div><h1>解答の一覧</h1><p class="s">黄色で「？」が付くのは「自信なし」、点線はまだ答えていない問題。番号を押すとその問題へ。</p>
-  <div class="li">${Q.map((q,i)=>`<button data-i="${i}" class="${D.un[i]?'u':D.an[i]===undefined?'e':'d'}" aria-label="${i+1}問目${D.an[i]===undefined?' 未解答':''}${D.un[i]?' 自信なし':''}">${i+1}${D.un[i]?'<small>？</small>':''}${D.un[i]&&D.an[i]===undefined?'<small>未</small>':''}</button>`).join('')}</div>
-  <p>${r?`まだ答えていない問題が <b>${r}問</b> あります。`:'全問に答えました。'}<br>「自信なし」は <b>${Object.keys(D.un).length}問</b>。迷った問題に付け忘れがないか、採点の前に確かめてください。</p><button class="big p" id="f">採点する</button><button class="big" id="k">問題に戻る</button>`;
+  A.innerHTML=`<div class="top"><button id="h">中断する</button><span class="t" id="t">${tl()}</span></div><h1>解答の一覧</h1><p class="s">黄色で「？」が付くのは「自信なし」、点線はまだ答えていない問題、「✓」は答えを見た問題。番号を押すとその問題へ。</p>
+  <div class="li">${Q.map((q,i)=>`<button data-i="${i}" class="${D.un[i]?'u':D.an[i]===undefined&&!D.sh[i]?'e':'d'}" aria-label="${i+1}問目${D.sh[i]?' 答えを見た':D.an[i]===undefined?' 未解答':''}${D.un[i]?' 自信なし':''}">${i+1}${D.un[i]?'<small>？</small>':''}${D.sh[i]?'<small>✓</small>':''}${D.un[i]&&D.an[i]===undefined&&!D.sh[i]?'<small>未</small>':''}</button>`).join('')}</div>
+  <p>${r?`まだ答えていない問題が <b>${r}問</b> あります。`:'すべての問題が済みました。'}<br>「自信なし」は <b>${Object.keys(D.un).length}問</b>。迷った問題に付け忘れがないか、採点の前に確かめてください。</p><button class="big p" id="f">採点する</button><button class="big" id="k">問題に戻る</button>`;
   A.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{D.i=+b.dataset.i;sv();go('q')});
   h.onclick=()=>go('home');k.onclick=()=>go('q');
   f.onclick=()=>{if(confirm(r?`${r}問が未解答です。採点しますか？`:'採点しますか？')){D.st=2;sv();go('res')}};
@@ -169,12 +174,13 @@ const pri=i=>[0,1,3][kind(i)]*G[i][0];
 const rank=()=>Q.map((q,i)=>i).filter(i=>kind(i)).sort((a,b)=>pri(b)-pri(a)||kind(b)-kind(a)||sure(b)-sure(a)||a-b);
 const sb=x=>`<div class="sb" aria-hidden="true">${x.map((n,k)=>n?`<i class="c${k+1}" style="flex:${n}"></i>`:'').join('')}</div>`;
 const see=i=>`<p><span class="k">参考書で見る</span><br>${G[i][2]}</p>${G[i][3]?`<p><span class="k">特訓アプリのテーマ</span><br>${G[i][3]}</p>`:''}`;
-const why=i=>D.an[i]===undefined?'未解答':kind(i)==2?'まちがい':'正解・自信なし';
+const why=i=>gv(i)?'わからない':D.an[i]===undefined?'未解答':kind(i)==2?'まちがい':'正解・自信なし';
 function result(){const s=score(D.an),P=[0,0,0];Q.forEach((q,i)=>P[kind(i)]+=q.p);
  const F=FD.map((n,f)=>{const x=[0,0,0];Q.forEach((q,i)=>{if(q.f==f)x[kind(i)]++});return[n,x]});
  const L=rank(),T=L.slice(0,3),left=L.filter(i=>!(D.cl||{})[i]);
  A.innerHTML=`<div class="top"><button id="h">トップへ</button></div><h1>結果</h1><div class="sc">${s.p}<small> / 100点</small></div><p>34問中 ${s.c}問正解・かかった時間 ${mm(D.t)}</p>${D.snap?`<p class="s">60分の時点では ${score(D.snap).p}点。</p>`:''}
- ${sb(P)}<ul class="lg"><li><i class="c1"></i>自信を持って正解<b>${P[0]}点</b></li><li><i class="c2"></i>自信なしで正解<b>${P[1]}点</b></li><li><i class="c3"></i>まちがい・未解答<b>${P[2]}点</b></li></ul>
+ ${Object.keys(D.sh).length?`<p class="s">途中で答えを見た問題は ${Object.keys(D.sh).length}問。先に読んだ解説が、後の問題のヒントになった分も含む点数です。</p>`:''}
+ ${sb(P)}<ul class="lg"><li><i class="c1"></i>自信を持って正解<b>${P[0]}点</b></li><li><i class="c2"></i>自信なしで正解<b>${P[1]}点</b></li><li><i class="c3"></i>まちがい・わからない<b>${P[2]}点</b></li></ul>
  <p class="s">自信の有無は自分で付けた印によるものです。本番の点数を示すものではありません。</p>
  ${T.length?`<h2>まずやること</h2>${T.map((i,k)=>`<div class="pr"><h3>${k+1}. ${Q[i].n}</h3><p>${G[i][1]}</p><p><span class="k">${FD[Q[i].f]}・${why(i)}</span>${sure(i)?' <span class="w">思い違いかも</span>':''}</p>${see(i)}<button class="big" data-j="${i}">解説を読む</button></div>`).join('')}
  <p class="s">まちがえた問題を自信なしの正解より重くし、よく出る単元を先にした順です。${T.some(sure)?'「思い違いかも」は、自信なしの印がないのにまちがえた問題。':''}</p>
@@ -196,10 +202,10 @@ function redo(){const r=D.re,n=r.L.length;
  const b=x=>document.getElementById(x);b('l').onclick=()=>go('res');
  if(dn)b('x').onclick=()=>{r.i++;sv();go('re')};
  else{b('u').onclick=()=>{if(r.un[i])delete r.un[i];else r.un[i]=1;sv();const y=scrollY;draw();scrollTo(0,y)};
-  A.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{r.an[i]=+c.dataset.k;if(r.an[i]===q.a&&!r.un[i])(D.cl=D.cl||{})[i]=1;sv();draw();b('z').scrollIntoView({block:'center'})})}
+  A.querySelectorAll('[data-k]').forEach(c=>c.onclick=()=>{r.an[i]=+c.dataset.k;if(r.an[i]===q.a&&!r.un[i])(D.cl=D.cl||{})[i]=1;sv();draw();b('z').scrollIntoView()})}
 }
-function row([q,i]){const a=D.an[i],o=a===q.a;return `<details data-r="${i}"><summary>${i+1}. ${q.n}　<span class="${o?'ok':'ng'}">${o?'正解':a===undefined?'未解答':'まちがい'}${D.un[i]?'・自信なし':''}</span>${sure(i)?' <span class="w">思い違いかも</span>':''}${kind(i)&&(D.cl||{})[i]?' <span class="ok">✓ やり直しで正解</span>':''}</summary>${kind(i)?`<p><b>${G[i][1]}</b></p>${see(i)}`:''}<p>${q.q}</p>${q.m||''}${opts(q,k=>k===q.a?'r':k===a?'x':'','div')}${ex(q,a)}</details>`}
-setInterval(()=>{const n=Date.now(),d=(n-last)/1000;last=n;if((v=='q'||v=='list')&&D.st==1&&!document.hidden&&d<3){const b=D.t;D.t+=d;if(b<LIM&&D.t>=LIM){D.snap={...D.an};sv();alert('60分たちました。続けて解いてもかまいません。60分時点の点数も結果に出ます。')}if(Math.floor(D.t/5)!=Math.floor(b/5))sv();const e=document.getElementById('t');if(e)e.textContent=tl()}},1000);
+function row([q,i]){const a=D.an[i],o=a===q.a;return `<details data-r="${i}"><summary>${i+1}. ${q.n}　<span class="${o?'ok':'ng'}">${o?'正解':gv(i)?'わからない':a===undefined?'未解答':'まちがい'}${D.un[i]?'・自信なし':''}</span>${sure(i)?' <span class="w">思い違いかも</span>':''}${kind(i)&&(D.cl||{})[i]?' <span class="ok">✓ やり直しで正解</span>':''}</summary>${kind(i)?`<p><b>${G[i][1]}</b></p>${see(i)}`:''}<p>${q.q}</p>${q.m||''}${opts(q,k=>k===q.a?'r':k===a?'x':'','div')}${ex(q,a)}</details>`}
+setInterval(()=>{const n=Date.now(),d=(n-last)/1000;last=n;if((v=='q'||v=='list')&&D.st==1&&!stp()&&!document.hidden&&d<3){const b=D.t;D.t+=d;if(b<LIM&&D.t>=LIM){D.snap={...D.an};sv();alert('60分たちました。続けて解いてもかまいません。60分時点の点数も結果に出ます。')}if(Math.floor(D.t/5)!=Math.floor(b/5))sv();const e=document.getElementById('t');if(e)e.textContent=tl()}},1000);
 addEventListener('pagehide',sv);
 draw();
 </script></body></html>
